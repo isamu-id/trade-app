@@ -163,6 +163,14 @@ export default function Header({
 
           {/* 右: ハンバーガー・更新・お知らせ（アイコンのみ）・ログアウト */}
           <div className="flex items-center gap-1">
+            {/* 出品するボタン */}
+            <Link
+              href="/items/new"
+              className="mr-1 flex h-8 items-center rounded-full bg-gold px-4 text-xs font-medium text-white transition hover:opacity-90"
+            >
+              出品する
+            </Link>
+
             {/* ハンバーガー */}
             <button
               onClick={() => setDrawerOpen(true)}
