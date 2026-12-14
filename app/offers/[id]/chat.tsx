@@ -100,11 +100,11 @@ export default function Chat({
           const isTrack = m.content.startsWith("track:");
           const isMe = m.sender_id === currentUserId;
 
-          const isTrack = m.content.startsWith("track:");
-
           if (isTrack) {
-            const [, carrierName, trackingNo, trackingUrl] = m.content.split(":");
-            const isMe = m.sender_id === currentUserId;
+            const parts = m.content.split(":");
+            const carrierName = parts[1];
+            const trackingNo = parts[2];
+            const trackingUrl = parts.slice(3).join(":");
             return (
               <div key={m.id} className={`flex flex-col gap-1 ${isMe ? "items-end" : "items-start"}`}>
                 <div className="rounded-2xl border border-hairline bg-white p-3 max-w-[85%]">
@@ -138,6 +138,8 @@ export default function Chat({
               </div>
             );
           }
+
+          if (isSystem) {
             const text = m.content.replace(/^(🤝|🎉|🎁|🚨) /, "");
             const emoji = m.content.match(/^(🤝|🎉|🎁|🚨)/)?.[0] ?? "📢";
             return (
