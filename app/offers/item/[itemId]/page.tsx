@@ -22,7 +22,7 @@ export default async function ItemOffersPage({ params }: { params: { itemId: str
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
-        <Link href="/offers" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+        <Link href="/offers" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← オファー一覧に戻る
         </Link>
         <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">「{item.title}」へのオファー</h1>

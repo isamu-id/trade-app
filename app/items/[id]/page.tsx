@@ -78,13 +78,13 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
         <div className="mb-6 flex items-center justify-between">
-          <Link href="/" className="-ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+          <Link href="/" className="-ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
             ← トップに戻る
           </Link>
           <div className="flex items-center gap-2">
             <RefreshButton />
             {isOwner && (
-              <Link href={`/items/${item.id}/edit`} className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 text-xs text-subtle transition hover:bg-gold-soft hover:text-gold hover:border-gold">
+              <Link href={`/items/${item.id}/edit`} className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 text-xs text-subtle transition hover:bg-gold-soft hover:text-gold-ink hover:border-gold">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                   <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -111,18 +111,18 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
             <p className="mb-3 text-sm text-subtle">{item.category} ・ {item.condition}</p>
             <p className="mb-3 text-sm leading-relaxed text-subtle">{item.description}</p>
             <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3">
-              <p className="mb-0.5 text-xs text-gold/70">交換したいもの</p>
+              <p className="mb-0.5 text-xs text-gold-ink/70">交換したいもの</p>
               {item.desired_items_text ? (
-                <p className="text-sm font-medium leading-relaxed text-gold">{item.desired_items_text}</p>
+                <p className="text-sm font-medium leading-relaxed text-gold-ink">{item.desired_items_text}</p>
               ) : (
-                <p className="text-sm text-gold/80">指定なし（自由にオファーしてみましょう）</p>
+                <p className="text-sm text-gold-ink/80">指定なし（自由にオファーしてみましょう）</p>
               )}
             </div>
             {isOwner && (
-              <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold">自分が出品した商品です</span>
+              <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink">自分が出品した商品です</span>
             )}
             {!isOwner && hasPendingOffer && (
-              <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold">交渉中です</span>
+              <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink">交渉中です</span>
             )}
             {!isOwner && !hasPendingOffer && <OfferButton requestingItemId={item.id} revieweeId={item.owner_id} revieweeTroubleCount={ownerTroubleCount} />}
           </div>
@@ -132,7 +132,7 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
         <div className="mt-5 rounded-2xl border border-hairline p-4">
           <p className="mb-3 text-xs text-subtle">出品者</p>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 flex-shrink-0 rounded-full bg-gold-soft flex items-center justify-center text-sm font-medium text-gold">
+            <div className="h-10 w-10 flex-shrink-0 rounded-full bg-gold-soft flex items-center justify-center text-sm font-medium text-gold-ink">
               {item.profiles?.username?.[0]?.toUpperCase() ?? "?"}
             </div>
             <div className="flex-1">
@@ -149,7 +149,7 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
                 <p className="text-xs text-red-400 mt-0.5">トラブル報告 {ownerTroubleCount}件</p>
               )}
             </div>
-            <Link href={`/profile/${item.owner_id}`} className="rounded-full border border-hairline px-3 py-1 text-xs text-subtle hover:bg-gold-soft hover:text-gold hover:border-gold transition flex-shrink-0">
+            <Link href={`/profile/${item.owner_id}`} className="rounded-full border border-hairline px-3 py-1 text-xs text-subtle hover:bg-gold-soft hover:text-gold-ink hover:border-gold transition flex-shrink-0">
               プロフィール
             </Link>
           </div>

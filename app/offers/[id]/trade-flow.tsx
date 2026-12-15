@@ -28,7 +28,7 @@ function Step({ label, state }: { label: string; state: "done" | "active" | "pen
     <div className="flex flex-1 flex-col items-center gap-1">
       <div className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
         state === "done" ? "bg-green-500 text-white" :
-        state === "active" ? "bg-gold text-white" :
+        state === "active" ? "bg-gold text-on-gold" :
         "border border-hairline bg-white text-subtle"
       }`}>
         {state === "done" ? (
@@ -41,7 +41,7 @@ function Step({ label, state }: { label: string; state: "done" | "active" | "pen
       </div>
       <p className={`text-center text-[10px] leading-tight ${
         state === "done" ? "text-green-600" :
-        state === "active" ? "text-gold" :
+        state === "active" ? "text-gold-ink" :
         "text-subtle"
       }`}>{label}</p>
     </div>
@@ -128,7 +128,7 @@ export default function TradeFlow({
       {!myShipped && !showShipForm && (
         <button
           onClick={() => setShowShipForm(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-white transition hover:bg-gold/90"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold transition hover:bg-gold/90"
         >
           発送しました
         </button>
@@ -171,7 +171,7 @@ export default function TradeFlow({
               <button
                 onClick={handleShipSubmit}
                 disabled={loading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold disabled:opacity-50"
               >
                 {loading && <Spinner />}
                 送信する

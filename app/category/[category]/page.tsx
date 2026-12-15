@@ -24,7 +24,7 @@ export default async function CategoryPage({ params }: { params: { category: str
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
 
-        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← トップに戻る
         </Link>
 

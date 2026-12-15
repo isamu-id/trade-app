@@ -212,7 +212,7 @@ export default async function HomePage({
                     return (
                       <div key={item.id} className="group relative w-40 flex-shrink-0 cursor-not-allowed opacity-50">
                         {cardContent}
-                        <span className="absolute left-2 top-2 rounded-full bg-gold px-2.5 py-0.5 text-[10px] text-white">交渉中</span>
+                        <span className="absolute left-2 top-2 rounded-full bg-gold px-2.5 py-0.5 text-[10px] text-on-gold">交渉中</span>
                       </div>
                     );
                   }

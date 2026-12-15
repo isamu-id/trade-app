@@ -1,4 +1,4 @@
-export default function Spinner({ color = "white" }: { color?: string }) {
+export default function Spinner({ color = "currentColor" }: { color?: string }) {
   return (
     <svg
       className="spinner"

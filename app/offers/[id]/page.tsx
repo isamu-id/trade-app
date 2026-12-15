@@ -53,7 +53,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
 
   const statusStyle = {
     pending: "bg-amber-50 text-amber-600 border-amber-200",
-    accepted: "bg-gold-soft text-gold border-gold/30",
+    accepted: "bg-gold-soft text-gold-ink border-gold/30",
     completed: "bg-green-50 text-green-600 border-green-200",
     cancelled: "bg-neutral-100 text-subtle border-hairline",
     rejected: "bg-neutral-100 text-subtle border-hairline",
@@ -65,7 +65,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
 
         {/* ヘッダー */}
         <div className="mb-4 flex items-center justify-between">
-          <Link href="/offers" className="inline-flex items-center gap-1.5 text-sm text-subtle transition hover:text-gold">
+          <Link href="/offers" className="inline-flex items-center gap-1.5 text-sm text-subtle transition hover:text-gold-ink">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             オファー一覧
           </Link>
@@ -91,12 +91,12 @@ export default async function OfferDetailPage({ params }: { params: { id: string
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-ink">{theirItem?.title ?? "—"}</p>
-                <Link href={`/profile/${partnerId}`} className="text-[11px] text-gold hover:underline">
+                <Link href={`/profile/${partnerId}`} className="text-[11px] text-gold-ink hover:underline">
                   @{partner?.username ?? "不明"}
                 </Link>
               </div>
             </div>
-            <span className="flex-shrink-0 text-base text-gold">⇄</span>
+            <span className="flex-shrink-0 text-base text-gold-ink">⇄</span>
             <div className="flex flex-1 flex-row-reverse items-center gap-2.5 min-w-0">
               <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-neutral-100">
                 {myItem?.images?.[0] ? (
@@ -134,11 +134,11 @@ export default async function OfferDetailPage({ params }: { params: { id: string
         {/* 完了バナー */}
         {offer.status === "completed" && (
           <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-4">
-            <p className="text-sm font-medium text-gold">🎉 取引が完了しました</p>
-            <p className="mt-1 text-xs text-gold/70">ありがとうございました！</p>
+            <p className="text-sm font-medium text-gold-ink">🎉 取引が完了しました</p>
+            <p className="mt-1 text-xs text-gold-ink/70">ありがとうございました！</p>
             <Link
               href={`/offers/${offer.id}/review`}
-              className="mt-3 inline-block rounded-full bg-gold px-4 py-2 text-xs font-medium text-white hover:bg-gold/90 transition"
+              className="mt-3 inline-block rounded-full bg-gold px-4 py-2 text-xs font-medium text-on-gold hover:bg-gold/90 transition"
             >
               相手を評価する →
             </Link>

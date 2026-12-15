@@ -37,7 +37,7 @@ export default async function ReviewPage({ params }: { params: { id: string } })
     return (
       <main className="min-h-screen bg-white text-ink antialiased">
         <div className="mx-auto max-w-lg px-5 py-8 sm:px-8">
-          <Link href={`/offers/${params.id}`} className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+          <Link href={`/offers/${params.id}`} className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
             ← チャットに戻る
           </Link>
           <div className="rounded-2xl border border-hairline bg-neutral-50 py-16 text-center">
@@ -60,7 +60,7 @@ export default async function ReviewPage({ params }: { params: { id: string } })
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-lg px-5 py-8 sm:px-8">
-        <Link href={`/offers/${params.id}`} className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+        <Link href={`/offers/${params.id}`} className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← チャットに戻る
         </Link>
         <ReviewForm

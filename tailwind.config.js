@@ -12,6 +12,8 @@ module.exports = {
         hairline: "#e5e7eb",
         gold: "rgb(var(--color-gold) / <alpha-value>)",
         "gold-soft": "rgb(var(--color-gold-soft) / <alpha-value>)",
+        "gold-ink": "rgb(var(--color-gold-ink) / <alpha-value>)",
+        "on-gold": "rgb(var(--color-on-gold) / <alpha-value>)",
       },
       fontFamily: {
         display: ["system-ui", "sans-serif"],

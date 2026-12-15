@@ -102,7 +102,7 @@ export default function OfferButton({
           setError(null);
         }}
         aria-expanded={open}
-        className="rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-white transition hover:bg-gold/90"
+        className="rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-on-gold transition hover:bg-gold/90"
       >
         交換オファーを送る
       </button>
@@ -148,7 +148,7 @@ export default function OfferButton({
           <button
             onClick={handleSubmit}
             disabled={!selectedId || loading}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3 text-sm font-medium text-white transition hover:bg-gold/90 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-3 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
           >
             {loading && <Spinner />}
             {loading ? "送信中..." : "このアイテムで提案する"}

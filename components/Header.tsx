@@ -166,7 +166,7 @@ export default function Header({
             {/* 出品するボタン */}
             <Link
               href="/items/new"
-              className="mr-1 flex h-8 flex-shrink-0 items-center whitespace-nowrap rounded-full bg-gold px-4 text-xs font-medium text-white transition hover:opacity-90"
+              className="mr-1 flex h-8 flex-shrink-0 items-center whitespace-nowrap rounded-full bg-gold px-4 text-xs font-medium text-on-gold transition hover:opacity-90"
             >
               出品
             </Link>

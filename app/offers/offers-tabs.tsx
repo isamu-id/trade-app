@@ -82,7 +82,7 @@ function OfferCardItem({
     pending: offer.isIncoming
       ? { label: "あなたへのオファー", cls: "bg-ink text-white" }
       : { label: "承諾待ち", cls: "bg-amber-50 text-amber-600 border border-amber-200" },
-    accepted: { label: "取引中", cls: "bg-gold-soft text-gold border border-gold/30" },
+    accepted: { label: "取引中", cls: "bg-gold-soft text-gold-ink border border-gold/30" },
     completed: { label: "完了", cls: "bg-neutral-100 text-subtle" },
     cancelled: { label: "キャンセル", cls: "bg-neutral-100 text-subtle" },
     rejected: { label: "拒否", cls: "bg-neutral-100 text-subtle" },
@@ -120,7 +120,7 @@ function OfferCardItem({
         {/* 商品画像 */}
         <div className="mb-3 flex items-center gap-2 pr-5">
           <ItemThumb item={offer.myItem} subLabel="自分の商品" />
-          <span className="flex-shrink-0 text-base text-gold">⇄</span>
+          <span className="flex-shrink-0 text-base text-gold-ink">⇄</span>
           <ItemThumb item={offer.theirItem} subLabel={`@${offer.partnerUsername}`} />
         </div>
 
@@ -145,7 +145,7 @@ function OfferCardItem({
                 {new Date(offer.createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long" })}
               </span>
             ) : offer.isIncoming && offer.status === "pending" ? (
-              <span className="text-xs font-medium text-gold">要承諾 →</span>
+              <span className="text-xs font-medium text-gold-ink">要承諾 →</span>
             ) : (
               <span className="text-xs text-subtle">送信済み</span>
             )}
@@ -234,13 +234,13 @@ export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] 
             onClick={() => setTab(t.key)}
             className={`flex flex-shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm transition ${
               tab === t.key
-                ? "bg-gold text-white"
-                : "border border-hairline bg-white text-subtle hover:bg-gold-soft hover:text-gold hover:border-gold"
+                ? "bg-gold text-on-gold"
+                : "border border-hairline bg-white text-subtle hover:bg-gold-soft hover:text-gold-ink hover:border-gold"
             }`}
           >
             {t.label}
             {t.count > 0 && (
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${tab === t.key ? "bg-white/20 text-white" : "bg-neutral-100 text-subtle"}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${tab === t.key ? "bg-on-gold/20 text-on-gold" : "bg-neutral-100 text-subtle"}`}>
                 {t.count}
               </span>
             )}

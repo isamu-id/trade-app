@@ -127,7 +127,7 @@ export default function NewItemForm() {
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-lg px-5 py-8 sm:px-8">
-        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← トップに戻る
         </Link>
         <h1 className="mb-8 text-2xl font-semibold tracking-tight text-ink">出品する</h1>
@@ -152,7 +152,7 @@ export default function NewItemForm() {
                 </div>
               ) : (
                 <button type="button" onClick={() => thumbRef.current?.click()}
-                  className="flex h-24 w-24 flex-shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-hairline bg-neutral-50 text-subtle transition hover:border-gold hover:bg-gold-soft hover:text-gold">
+                  className="flex h-24 w-24 flex-shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-hairline bg-neutral-50 text-subtle transition hover:border-gold hover:bg-gold-soft hover:text-gold-ink">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                   <span className="text-[11px]">タップして追加</span>
                 </button>
@@ -178,7 +178,7 @@ export default function NewItemForm() {
                 ))}
                 {extraFiles.length < MAX_EXTRA && (
                   <button type="button" onClick={() => extraRef.current?.click()}
-                    className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-neutral-50 text-subtle transition hover:border-gold hover:bg-gold-soft hover:text-gold">
+                    className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-hairline bg-neutral-50 text-subtle transition hover:border-gold hover:bg-gold-soft hover:text-gold-ink">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   </button>
                 )}
@@ -224,7 +224,7 @@ export default function NewItemForm() {
 
           {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}
 
-          <button type="submit" disabled={loading || submitted} className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-sm font-medium text-white transition hover:bg-gold/90 disabled:opacity-50">
+          <button type="submit" disabled={loading || submitted} className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50">
             {loading && <Spinner />}
             {loading ? "出品中..." : submitted ? "出品完了" : "出品する"}
           </button>

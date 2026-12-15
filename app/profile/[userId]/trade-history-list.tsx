@@ -58,7 +58,7 @@ export default function TradeHistoryList({
               </div>
 
               {/* 矢印 */}
-              <span className="flex-shrink-0 text-sm text-gold">⇄</span>
+              <span className="flex-shrink-0 text-sm text-gold-ink">⇄</span>
 
               {/* 相手の商品 */}
               <div className="flex flex-1 items-center gap-2 min-w-0">
@@ -75,7 +75,7 @@ export default function TradeHistoryList({
             </div>
 
             <div className="mt-1.5 flex items-center justify-between">
-              <Link href={`/profile/${trade.partner_id}`} className="text-xs text-gold hover:text-gold/80">
+              <Link href={`/profile/${trade.partner_id}`} className="text-xs text-gold-ink hover:text-gold-ink/80">
                 @{trade.partner_username} と取引
               </Link>
               <span className="text-xs text-subtle">
@@ -89,7 +89,7 @@ export default function TradeHistoryList({
       {trades.length > INITIAL_COUNT && (
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="mt-3 w-full rounded-full border border-hairline py-2 text-xs text-gold transition hover:bg-gold-soft"
+          className="mt-3 w-full rounded-full border border-hairline py-2 text-xs text-gold-ink transition hover:bg-gold-soft"
         >
           {expanded ? "閉じる ▲" : `さらに表示（残り${remaining}件）▼`}
         </button>

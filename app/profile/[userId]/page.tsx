@@ -97,7 +97,7 @@ export default async function ProfilePage({ params }: { params: { userId: string
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
-        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold">
+        <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← トップに戻る
         </Link>
 
@@ -109,7 +109,7 @@ export default async function ProfilePage({ params }: { params: { userId: string
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.avatar_url} alt={profile.username ?? ""} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-xl font-medium text-gold">
+                <div className="flex h-full w-full items-center justify-center text-xl font-medium text-gold-ink">
                   {profile.username?.[0]?.toUpperCase() ?? "?"}
                 </div>
               )}
@@ -180,7 +180,7 @@ export default async function ProfilePage({ params }: { params: { userId: string
               <p className="mb-2 text-xs text-subtle">興味のあるジャンル</p>
               <div className="flex flex-wrap gap-1.5">
                 {(profile.interests ?? []).map((genre: string) => (
-                  <span key={genre} className="rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs text-gold">
+                  <span key={genre} className="rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs text-gold-ink">
                     {genre}
                   </span>
                 ))}

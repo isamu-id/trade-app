@@ -93,7 +93,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
         <button
           type="submit"
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-sm font-medium text-white transition hover:bg-gold/90 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
         >
           {loading && <Spinner />}
           {loading ? "送信中..." : "評価を送信する"}

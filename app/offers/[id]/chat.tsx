@@ -124,7 +124,7 @@ export default function Chat({
                       href={trackingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 w-full rounded-full bg-gold px-4 py-2 text-xs font-medium text-white hover:bg-gold/90 transition"
+                      className="flex items-center justify-center gap-1.5 w-full rounded-full bg-gold px-4 py-2 text-xs font-medium text-on-gold hover:bg-gold/90 transition"
                     >
                       荷物を追跡する →
                     </a>
@@ -169,7 +169,7 @@ export default function Chat({
             <div key={m.id} className={`flex flex-col gap-0.5 ${isMe ? "items-end" : "items-start"}`}>
               <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                 isMe
-                  ? "rounded-br-sm bg-gold text-white"
+                  ? "rounded-br-sm bg-gold text-on-gold"
                   : "rounded-bl-sm border border-hairline bg-white text-ink"
               }`}>
                 {m.content}
@@ -189,7 +189,7 @@ export default function Chat({
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           aria-label="画像を送る"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-subtle transition hover:bg-gold-soft hover:text-gold disabled:opacity-50"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-subtle transition hover:bg-gold-soft hover:text-gold-ink disabled:opacity-50"
         >
           {uploading ? (
             <svg className="animate-spin" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -215,7 +215,7 @@ export default function Chat({
         <button
           onClick={sendMessage}
           aria-label="送信"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gold text-white transition hover:bg-gold/90"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gold text-on-gold transition hover:bg-gold/90"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>

@@ -104,7 +104,7 @@ export default function ProfileEditForm({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-full border border-hairline px-4 py-1.5 text-xs text-subtle transition hover:bg-gold-soft hover:text-gold hover:border-gold"
+        className="rounded-full border border-hairline px-4 py-1.5 text-xs text-subtle transition hover:bg-gold-soft hover:text-gold-ink hover:border-gold"
       >
         プロフィールを編集
       </button>
@@ -125,7 +125,7 @@ export default function ProfileEditForm({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarPreview} alt="プレビュー" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-xl font-medium text-gold">
+                <div className="flex h-full w-full items-center justify-center text-xl font-medium text-gold-ink">
                   {username?.[0]?.toUpperCase() ?? "?"}
                 </div>
               )}
@@ -243,8 +243,8 @@ export default function ProfileEditForm({
                 onClick={() => toggleInterest(category)}
                 className={`rounded-full border px-3 py-1.5 text-xs transition ${
                   interests.includes(category)
-                    ? "border-gold bg-gold-soft text-gold"
-                    : "border-hairline bg-white text-subtle hover:border-gold hover:bg-gold-soft hover:text-gold"
+                    ? "border-gold bg-gold-soft text-gold-ink"
+                    : "border-hairline bg-white text-subtle hover:border-gold hover:bg-gold-soft hover:text-gold-ink"
                 }`}
               >
                 {category}
@@ -277,7 +277,7 @@ export default function ProfileEditForm({
           <button
             onClick={handleSave}
             disabled={loading}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-white transition hover:bg-gold/90 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
           >
             {loading && <Spinner />}
             {loading ? "保存中..." : "保存する"}
