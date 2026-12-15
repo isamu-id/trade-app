@@ -109,7 +109,15 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
           <div className="flex-1">
             <h1 className="mb-1.5 text-xl font-semibold tracking-tight text-ink">{item.title}</h1>
             <p className="mb-3 text-sm text-subtle">{item.category} ・ {item.condition}</p>
-            <p className="mb-4 text-sm leading-relaxed text-subtle">{item.description}</p>
+            <p className="mb-3 text-sm leading-relaxed text-subtle">{item.description}</p>
+            <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3">
+              <p className="mb-0.5 text-xs text-gold/70">交換したいもの</p>
+              {item.desired_items_text ? (
+                <p className="text-sm font-medium leading-relaxed text-gold">{item.desired_items_text}</p>
+              ) : (
+                <p className="text-sm text-gold/80">指定なし（自由にオファーしてみましょう）</p>
+              )}
+            </div>
             {isOwner && (
               <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold">自分が出品した商品です</span>
             )}
@@ -146,12 +154,6 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
             </Link>
           </div>
         </div>
-
-        {item.desired_items_text && (
-          <div className="mt-5 rounded-2xl bg-gold-soft px-4 py-3">
-            <p className="text-sm text-gold">希望する交換品: {item.desired_items_text}</p>
-          </div>
-        )}
 
         <QandA itemId={item.id} isOwner={isOwner} initialQuestions={questions ?? []} />
       </div>

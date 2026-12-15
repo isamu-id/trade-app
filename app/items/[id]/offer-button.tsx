@@ -97,7 +97,11 @@ export default function OfferButton({
   return (
     <div>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen((prev) => !prev);
+          setError(null);
+        }}
+        aria-expanded={open}
         className="rounded-full bg-gold px-5 py-2.5 text-sm font-medium text-white transition hover:bg-gold/90"
       >
         交換オファーを送る
