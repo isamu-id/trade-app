@@ -10,8 +10,8 @@ module.exports = {
         ink: "#1a1a1a",
         subtle: "#6b7280",
         hairline: "#e5e7eb",
-        gold: "#b8860b",
-        "gold-soft": "#fdf8ec",
+        gold: "rgb(var(--color-gold) / <alpha-value>)",
+        "gold-soft": "rgb(var(--color-gold-soft) / <alpha-value>)",
       },
       fontFamily: {
         display: ["system-ui", "sans-serif"],

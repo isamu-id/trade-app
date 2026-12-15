@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-gold: 184 134 11;
+  --color-gold-soft: 253 248 236;
+}
+
 body {
   color: #1a1a1a;
   background: #ffffff;

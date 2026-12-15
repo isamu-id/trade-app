@@ -329,6 +329,9 @@ export default function Header({
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{pendingOfferCount}</span>
               )}
             </Link>
+            <Link href="/settings" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-rose-400">⚙️</span>設定
+            </Link>
           </div>
         </div>
       </div>
