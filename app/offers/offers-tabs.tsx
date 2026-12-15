@@ -99,7 +99,7 @@ export default function OffersTabs({ offers }: { offers: OfferCard[] }) {
 
   const tabs = [
     { key: "active", label: "取引中/承諾待ち", count: active.length },
-    { key: "done", label: "完了", count: done.length },
+    { key: "done", label: "取引完了", count: done.length },
   ] as const;
 
   const current = tab === "active" ? active : done;

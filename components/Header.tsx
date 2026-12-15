@@ -168,7 +168,7 @@ export default function Header({
               href="/items/new"
               className="mr-1 flex h-8 items-center rounded-full bg-gold px-4 text-xs font-medium text-white transition hover:opacity-90"
             >
-              出品する
+              出品
             </Link>
 
             {/* ハンバーガー */}
