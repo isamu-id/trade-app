@@ -156,17 +156,17 @@ export default function Header({
     <>
       {/* ヘッダー: sticky + すりガラス効果 */}
       <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-md">
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2 sm:px-5">
           {/* 左: ロゴ */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/kaecco-logo.svg" alt="kaecco" className="h-12 w-auto" />
+          <img src="/kaecco-logo.svg" alt="kaecco" className="h-10 w-auto flex-shrink-0 sm:h-12" />
 
           {/* 右: ハンバーガー・更新・お知らせ（アイコンのみ）・ログアウト */}
-          <div className="flex items-center gap-1">
+          <div className="flex flex-shrink-0 items-center gap-1">
             {/* 出品するボタン */}
             <Link
               href="/items/new"
-              className="mr-1 flex h-8 items-center rounded-full bg-gold px-4 text-xs font-medium text-white transition hover:opacity-90"
+              className="mr-1 flex h-8 flex-shrink-0 items-center whitespace-nowrap rounded-full bg-gold px-4 text-xs font-medium text-white transition hover:opacity-90"
             >
               出品
             </Link>
@@ -190,8 +190,8 @@ export default function Header({
               className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-neutral-100 disabled:opacity-50"
             >
               <svg
-                width="14"
-                height="14"
+                width="19"
+                height="19"
                 viewBox="0 0 18 18"
                 fill="none"
                 aria-hidden="true"
