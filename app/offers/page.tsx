@@ -24,7 +24,7 @@ export default async function OffersPage() {
   const { data: offers } = await supabase
     .from("trade_offers")
     .select(`
-      id, status, offerer_id, created_at,
+      id, status, offerer_id, created_at, offerer_hidden, requester_hidden,
       offering_item:offering_item_id(id, title, images, owner_id),
       requesting_item:requesting_item_id(id, title, images, owner_id),
       offerer_profile:offerer_id(id, username)
@@ -32,8 +32,13 @@ export default async function OffersPage() {
     .or(orFilter)
     .order("created_at", { ascending: false });
 
+  // 自分が「削除（非表示）」にしたオファーは一覧から除く
+  const visibleOffers = (offers ?? []).filter((o) =>
+    o.offerer_id === myId ? !o.offerer_hidden : !o.requester_hidden
+  );
+
   // 未読メッセージ数を取得
-  const offerIds = offers?.map((o) => o.id) ?? [];
+  const offerIds = visibleOffers.map((o) => o.id);
   let unreadMap: Record<string, number> = {};
 
   if (offerIds.length > 0) {
@@ -58,7 +63,7 @@ export default async function OffersPage() {
 
   // 相手のプロフィールを取得（requesting_itemのオーナー）
   const requesterOwnerIds = [...new Set(
-    (offers ?? [])
+    visibleOffers
       .map((o) => (o.requesting_item as any)?.owner_id)
       .filter(Boolean)
   )];
@@ -68,7 +73,7 @@ export default async function OffersPage() {
   const profileMap = new Map((requesterProfiles ?? []).map((p) => [p.id, p.username]));
 
   // OfferCardに変換
-  const cards = (offers ?? []).map((offer) => {
+  const cards = visibleOffers.map((offer) => {
     const offeringItem = Array.isArray(offer.offering_item) ? offer.offering_item[0] : offer.offering_item;
     const requestingItem = Array.isArray(offer.requesting_item) ? offer.requesting_item[0] : offer.requesting_item;
     const offererProfile = Array.isArray(offer.offerer_profile) ? offer.offerer_profile[0] : offer.offerer_profile;
@@ -88,7 +93,7 @@ export default async function OffersPage() {
 
     return {
       id: offer.id,
-      status: offer.status as "pending" | "accepted" | "completed" | "cancelled",
+      status: offer.status as "pending" | "accepted" | "completed" | "cancelled" | "rejected",
       isIncoming: !isOfferer,
       myItem: myItem ? { id: myItem.id, title: myItem.title, images: myItem.images } : null,
       theirItem: theirItem ? { id: theirItem.id, title: theirItem.title, images: theirItem.images } : null,

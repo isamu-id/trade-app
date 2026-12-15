@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import Spinner from "@/components/Spinner";
 
 type OfferCard = {
   id: string;
-  status: "pending" | "accepted" | "completed" | "cancelled";
+  status: "pending" | "accepted" | "completed" | "cancelled" | "rejected";
   isIncoming: boolean;
   myItem: { id: string; title: string; images: string[] | null } | null;
   theirItem: { id: string; title: string; images: string[] | null } | null;
@@ -34,7 +37,47 @@ function ItemThumb({ item, subLabel }: { item: OfferCard["myItem"]; subLabel: st
   );
 }
 
-function OfferCardItem({ offer }: { offer: OfferCard }) {
+function confirmTexts(offer: OfferCard) {
+  if (offer.status === "accepted") {
+    return {
+      title: "取引を終了して削除しますか？",
+      body: "取引をキャンセルして、この一覧から削除します。2つの商品は出品中に戻り、相手に取引の終了が通知されます。すでに発送している場合は、先に相手と連絡を取ってください。",
+      ok: "終了して削除",
+    };
+  }
+  if (offer.status === "pending") {
+    return offer.isIncoming
+      ? {
+          title: "オファーを拒否して削除しますか？",
+          body: "このオファーを拒否して、この一覧から削除します。相手に拒否が通知されます。",
+          ok: "拒否して削除",
+        }
+      : {
+          title: "オファーを取り消して削除しますか？",
+          body: "送ったオファーをキャンセルして、この一覧から削除します。相手にキャンセルが通知されます。",
+          ok: "取り消して削除",
+        };
+  }
+  return {
+    title: "削除しますか？",
+    body: "この一覧から削除します。相手の画面や、評価・取引履歴には影響しません。",
+    ok: "削除する",
+  };
+}
+
+function OfferCardItem({
+  offer,
+  onRemoved,
+}: {
+  offer: OfferCard;
+  onRemoved: (id: string) => void;
+}) {
+  const supabase = createClient();
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const statusBadge = {
     pending: offer.isIncoming
       ? { label: "あなたへのオファー", cls: "bg-ink text-white" }
@@ -42,56 +85,133 @@ function OfferCardItem({ offer }: { offer: OfferCard }) {
     accepted: { label: "取引中", cls: "bg-gold-soft text-gold border border-gold/30" },
     completed: { label: "完了", cls: "bg-neutral-100 text-subtle" },
     cancelled: { label: "キャンセル", cls: "bg-neutral-100 text-subtle" },
+    rejected: { label: "拒否", cls: "bg-neutral-100 text-subtle" },
   }[offer.status];
 
-  return (
-    <Link
-      href={`/offers/${offer.id}`}
-      className={`block rounded-2xl border bg-white p-4 transition hover:shadow-md ${
-        offer.isIncoming && offer.status === "pending"
-          ? "border-l-4 border-l-gold border-y-hairline border-r-hairline"
-          : "border-hairline"
-      }`}
-    >
-      {/* 商品画像 */}
-      <div className="mb-3 flex items-center gap-2">
-        <ItemThumb item={offer.myItem} subLabel="自分の商品" />
-        <span className="flex-shrink-0 text-base text-gold">⇄</span>
-        <ItemThumb item={offer.theirItem} subLabel={`@${offer.partnerUsername}`} />
-      </div>
+  const texts = confirmTexts(offer);
 
-      {/* ステータス・相手名・未読 */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-subtle">@{offer.partnerUsername}</span>
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusBadge.cls}`}>
-            {statusBadge.label}
-          </span>
+  async function handleDismiss() {
+    setLoading(true);
+    setError("");
+    const { error: rpcError } = await supabase.rpc("dismiss_trade_offer", {
+      p_offer_id: offer.id,
+    });
+    if (rpcError) {
+      setError("削除に失敗しました: " + rpcError.message);
+      setLoading(false);
+      return;
+    }
+    setLoading(false);
+    setConfirming(false);
+    onRemoved(offer.id);
+    router.refresh();
+  }
+
+  return (
+    <div className="relative">
+      <Link
+        href={`/offers/${offer.id}`}
+        className={`block rounded-2xl border bg-white p-4 transition hover:shadow-md ${
+          offer.isIncoming && offer.status === "pending"
+            ? "border-l-4 border-l-gold border-y-hairline border-r-hairline"
+            : "border-hairline"
+        }`}
+      >
+        {/* 商品画像 */}
+        <div className="mb-3 flex items-center gap-2 pr-5">
+          <ItemThumb item={offer.myItem} subLabel="自分の商品" />
+          <span className="flex-shrink-0 text-base text-gold">⇄</span>
+          <ItemThumb item={offer.theirItem} subLabel={`@${offer.partnerUsername}`} />
         </div>
-        <div className="flex items-center gap-1.5">
-          {offer.unreadCount > 0 ? (
-            <>
-              <span className="text-xs text-subtle">新着</span>
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                {offer.unreadCount}
-              </span>
-            </>
-          ) : offer.status === "completed" ? (
-            <span className="text-xs text-subtle">
-              {new Date(offer.createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long" })}
+
+        {/* ステータス・相手名・未読 */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-subtle">@{offer.partnerUsername}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusBadge.cls}`}>
+              {statusBadge.label}
             </span>
-          ) : offer.isIncoming && offer.status === "pending" ? (
-            <span className="text-xs font-medium text-gold">要承諾 →</span>
-          ) : (
-            <span className="text-xs text-subtle">送信済み</span>
-          )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            {offer.unreadCount > 0 ? (
+              <>
+                <span className="text-xs text-subtle">新着</span>
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                  {offer.unreadCount}
+                </span>
+              </>
+            ) : offer.status === "completed" ? (
+              <span className="text-xs text-subtle">
+                {new Date(offer.createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long" })}
+              </span>
+            ) : offer.isIncoming && offer.status === "pending" ? (
+              <span className="text-xs font-medium text-gold">要承諾 →</span>
+            ) : (
+              <span className="text-xs text-subtle">送信済み</span>
+            )}
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+
+      {/* 右上の×ボタン */}
+      <button
+        type="button"
+        onClick={() => {
+          setError("");
+          setConfirming(true);
+        }}
+        aria-label="このカードを削除"
+        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-subtle transition hover:bg-neutral-100 hover:text-ink"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
+
+      {/* 確認画面 */}
+      {confirming && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
+          onClick={() => !loading && setConfirming(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-base font-semibold text-ink">{texts.title}</p>
+            <p className="mt-2 text-sm leading-relaxed text-subtle">{texts.body}</p>
+            {error && <p className="mt-3 text-xs text-red-500">{error}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                disabled={loading}
+                className="rounded-full border border-hairline px-4 py-2 text-sm text-subtle transition hover:bg-neutral-50 disabled:opacity-50"
+              >
+                戻る
+              </button>
+              <button
+                type="button"
+                onClick={handleDismiss}
+                disabled={loading}
+                className="flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-600 disabled:opacity-50"
+              >
+                {loading && <Spinner />}
+                {texts.ok}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-export default function OffersTabs({ offers }: { offers: OfferCard[] }) {
+export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] }) {
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const offers = allOffers.filter((o) => !removedIds.includes(o.id));
   const active = offers.filter((o) => o.status === "accepted" || o.status === "pending");
   const done = offers.filter((o) => o.status === "completed" || o.status === "cancelled");
 
@@ -138,7 +258,11 @@ export default function OffersTabs({ offers }: { offers: OfferCard[] }) {
       ) : (
         <div className="flex flex-col gap-3">
           {current.map((offer) => (
-            <OfferCardItem key={offer.id} offer={offer} />
+            <OfferCardItem
+              key={offer.id}
+              offer={offer}
+              onRemoved={(id) => setRemovedIds((prev) => [...prev, id])}
+            />
           ))}
         </div>
       )}
