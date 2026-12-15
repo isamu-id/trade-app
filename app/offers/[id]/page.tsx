@@ -78,19 +78,6 @@ export default async function OfferDetailPage({ params }: { params: { id: string
           <div className="flex items-center gap-3">
             <div className="flex flex-1 items-center gap-2.5 min-w-0">
               <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-neutral-100">
-                {myItem?.images?.[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={myItem.images[0]} alt={myItem.title} className="h-full w-full object-contain" />
-                ) : <div className="h-full w-full bg-neutral-100" />}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-ink">{myItem?.title ?? "—"}</p>
-                <p className="text-[11px] text-subtle">自分の商品</p>
-              </div>
-            </div>
-            <span className="flex-shrink-0 text-base text-gold">⇄</span>
-            <div className="flex flex-1 items-center gap-2.5 min-w-0">
-              <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-neutral-100">
                 {theirItem?.images?.[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={theirItem.images[0]} alt={theirItem.title} className="h-full w-full object-contain" />
@@ -101,6 +88,19 @@ export default async function OfferDetailPage({ params }: { params: { id: string
                 <Link href={`/profile/${partnerId}`} className="text-[11px] text-gold hover:underline">
                   @{partner?.username ?? "不明"}
                 </Link>
+              </div>
+            </div>
+            <span className="flex-shrink-0 text-base text-gold">⇄</span>
+            <div className="flex flex-1 flex-row-reverse items-center gap-2.5 min-w-0">
+              <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                {myItem?.images?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={myItem.images[0]} alt={myItem.title} className="h-full w-full object-contain" />
+                ) : <div className="h-full w-full bg-neutral-100" />}
+              </div>
+              <div className="min-w-0 text-right">
+                <p className="truncate text-xs font-medium text-ink">{myItem?.title ?? "—"}</p>
+                <p className="text-[11px] text-subtle">自分の商品</p>
               </div>
             </div>
           </div>
