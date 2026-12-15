@@ -188,14 +188,22 @@ export default function TradeFlow({
       )}
 
       {bothShipped && !myReceived && (
-        <button
-          onClick={handleReceived}
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-green-500 py-2.5 text-sm font-medium text-white transition hover:bg-green-500/90 disabled:opacity-50"
-        >
-          {loading && <Spinner />}
-          受け取りました
-        </button>
+        <>
+          <div className="mb-3 flex items-start gap-2 rounded-xl border border-green-100 bg-green-50 px-3 py-2.5">
+            <span className="flex-shrink-0 text-sm" aria-hidden="true">📦</span>
+            <p className="text-xs leading-relaxed text-green-700">
+              荷物が到着したら、「受け取りました」ボタンを押してください。
+            </p>
+          </div>
+          <button
+            onClick={handleReceived}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-green-500 py-2.5 text-sm font-medium text-white transition hover:bg-green-500/90 disabled:opacity-50"
+          >
+            {loading && <Spinner />}
+            受け取りました
+          </button>
+        </>
       )}
 
       {bothShipped && myReceived && !theirReceived && (
