@@ -226,7 +226,7 @@ export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] 
   const [tab, setTab] = useState<"active" | "done">("active");
 
   const tabs = [
-    { key: "active", label: "取引中/承諾待ち", count: active.length },
+    { key: "active", label: "取引中", count: active.length },
     { key: "done", label: "取引完了", count: done.length },
   ] as const;
 
