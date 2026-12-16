@@ -69,14 +69,18 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             オファー一覧
           </Link>
-          <div className="flex items-center gap-2">
-            <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
-              {statusLabel}
-            </span>
-            {isOfferer && offer.status === "pending" && (
-              <CancelOfferButton offerId={offer.id} />
-            )}
-          </div>
+          {isRequestedOwner && offer.status === "pending" ? (
+            <OfferActions offerId={offer.id} />
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
+                {statusLabel}
+              </span>
+              {isOfferer && offer.status === "pending" && (
+                <CancelOfferButton offerId={offer.id} />
+              )}
+            </div>
+          )}
         </div>
 
         {/* 商品情報カード */}
@@ -111,13 +115,6 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             </div>
           </div>
         </div>
-
-        {/* 承諾アクション */}
-        {isRequestedOwner && offer.status === "pending" && (
-          <div className="mb-4">
-            <OfferActions offerId={offer.id} />
-          </div>
-        )}
 
         {/* 取引フロー */}
         {offer.status === "accepted" && (

@@ -43,23 +43,28 @@ export default function OfferActions({ offerId }: { offerId: string }) {
     router.refresh();
   }
 
+  function handleReject() {
+    if (!window.confirm("この取引をことわりますか？")) return;
+    updateStatus("rejected");
+  }
+
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-2">
       <button
         onClick={() => updateStatus("accepted")}
         disabled={loading}
-        className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs text-white disabled:opacity-50"
+        className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-3.5 py-1.5 text-xs font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
       >
         {loading && <Spinner />}
-        承諾
+        承諾する
       </button>
       <button
-        onClick={() => updateStatus("rejected")}
+        onClick={handleReject}
         disabled={loading}
-        className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 text-xs disabled:opacity-50"
+        className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline px-3.5 py-1.5 text-xs text-subtle transition hover:bg-neutral-50 disabled:opacity-50"
       >
         {loading && <Spinner color="gray" />}
-        拒否
+        取引をことわる
       </button>
     </div>
   );

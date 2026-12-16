@@ -18,9 +18,17 @@ type OfferCard = {
   createdAt: string;
 };
 
-function ItemThumb({ item, subLabel }: { item: OfferCard["myItem"]; subLabel: string }) {
+function ItemThumb({
+  item,
+  subLabel,
+  alignRight = false,
+}: {
+  item: OfferCard["myItem"];
+  subLabel: string;
+  alignRight?: boolean;
+}) {
   return (
-    <div className="flex flex-1 items-center gap-2 min-w-0">
+    <div className={`flex flex-1 items-center gap-2 min-w-0 ${alignRight ? "flex-row-reverse" : ""}`}>
       <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-neutral-100">
         {item?.images?.[0] ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -29,7 +37,7 @@ function ItemThumb({ item, subLabel }: { item: OfferCard["myItem"]; subLabel: st
           <div className="h-full w-full bg-neutral-100" />
         )}
       </div>
-      <div className="min-w-0">
+      <div className={`min-w-0 ${alignRight ? "text-right" : ""}`}>
         <p className="truncate text-xs font-medium text-ink">{item?.title ?? "—"}</p>
         <p className="text-[11px] text-subtle truncate">{subLabel}</p>
       </div>
@@ -119,9 +127,9 @@ function OfferCardItem({
       >
         {/* 商品画像 */}
         <div className="mb-3 flex items-center gap-2 pr-5">
-          <ItemThumb item={offer.myItem} subLabel="自分の商品" />
-          <span className="flex-shrink-0 text-base text-gold-ink">⇄</span>
           <ItemThumb item={offer.theirItem} subLabel={`@${offer.partnerUsername}`} />
+          <span className="flex-shrink-0 text-base text-gold-ink">⇄</span>
+          <ItemThumb item={offer.myItem} subLabel="自分の商品" alignRight />
         </div>
 
         {/* ステータス・相手名・未読 */}
