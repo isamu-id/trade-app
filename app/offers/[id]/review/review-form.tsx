@@ -21,10 +21,16 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleOpenConfirm(e: React.FormEvent) {
     e.preventDefault();
     if (rating === 0) { setError("評価を選択してください"); return; }
+    setError(null);
+    setConfirming(true);
+  }
+
+  async function handleSubmit() {
     setLoading(true);
     setError(null);
 
@@ -36,8 +42,17 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
       comment: comment.trim() || null,
     });
 
+    if (insertError) {
+      setLoading(false);
+      setConfirming(false);
+      setError(
+        insertError.code === "23505"
+          ? "この取引への評価はすでに送信されています"
+          : insertError.message
+      );
+      return;
+    }
     setLoading(false);
-    if (insertError) { setError(insertError.message); return; }
     router.push(`/offers/${offerId}`);
   }
 
@@ -48,7 +63,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
       <p className="text-base font-medium text-ink mb-1">@{revieweeUsername}を評価する</p>
       <p className="text-xs text-subtle mb-6">{tradeSummary}</p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form onSubmit={handleOpenConfirm} className="flex flex-col gap-5">
         {/* 星評価 */}
         <div className="text-center">
           <p className="text-xs text-subtle mb-3">総合評価</p>
@@ -88,17 +103,63 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
 
         {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-500">{error}</p>}
 
-        <p className="text-xs text-subtle leading-relaxed">評価は送信後に変更できません。内容をよく確認してから送信してください。</p>
+        <p className="text-xs text-subtle leading-relaxed">評価は確定すると変更できません。内容をよく確認してください。</p>
 
         <button
           type="submit"
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-full bg-gold py-3.5 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
         >
-          {loading && <Spinner />}
-          {loading ? "送信中..." : "評価を送信する"}
+          評価を確認する
         </button>
       </form>
+      {confirming && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
+          onClick={() => !loading && setConfirming(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-base font-semibold text-ink">この評価で確定しますか？</p>
+            <div className="mt-3 rounded-xl bg-neutral-50 px-4 py-3">
+              <p className="text-xs text-subtle">@{revieweeUsername}さんへの評価</p>
+              <p className="mt-1 text-2xl" style={{ color: "#f59e0b" }} aria-label={`${rating}星`}>
+                {"★".repeat(rating)}
+                <span style={{ color: "#e5e7eb" }}>{"★".repeat(5 - rating)}</span>
+              </p>
+              {comment.trim() && (
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-ink">{comment.trim()}</p>
+              )}
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-subtle">
+              確定すると、あとから変更や取り消しはできません。
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                disabled={loading}
+                className="rounded-full border border-hairline px-4 py-2 text-sm text-subtle transition hover:bg-neutral-50 disabled:opacity-50"
+              >
+                戻る
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={loading}
+                className="flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
+              >
+                {loading && <Spinner />}
+                確定する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
