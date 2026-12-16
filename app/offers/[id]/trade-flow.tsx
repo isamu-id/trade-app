@@ -90,6 +90,15 @@ export default function TradeFlow({
       content: message,
     });
 
+    // お互いに発送済みになったら、受け取りの案内をチャットに表示
+    if (theirShipped) {
+      await supabase.from("messages").insert({
+        offer_id: offerId,
+        sender_id: authData.user?.id,
+        content: "📦 お互いの発送が完了しました。商品が到着したら、「受け取りました」ボタンを押してください。",
+      });
+    }
+
     setLoading(false);
     setShowShipForm(false);
     setTrackingNo("");

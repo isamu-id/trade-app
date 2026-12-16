@@ -95,7 +95,7 @@ export default function Chat({
       {/* メッセージエリア */}
       <div className="flex min-h-64 flex-col gap-3 overflow-y-auto rounded-2xl border border-hairline bg-neutral-50 p-4">
         {messages.map((m) => {
-          const isSystem = !m.sender_id || m.content.startsWith("🤝") || m.content.startsWith("🎉") || m.content.startsWith("🎁") || m.content.startsWith("🚨");
+          const isSystem = !m.sender_id || m.content.startsWith("🤝") || m.content.startsWith("🎉") || m.content.startsWith("🎁") || m.content.startsWith("📦") || m.content.startsWith("🚨");
           const isImage = m.content.startsWith("img:");
           const isTrack = m.content.startsWith("track:");
           const isMe = m.sender_id === currentUserId;
