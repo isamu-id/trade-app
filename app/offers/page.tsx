@@ -110,7 +110,6 @@ export default async function OffersPage() {
         <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← トップに戻る
         </Link>
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight text-ink">オファー</h1>
         <OffersTabs offers={cards} />
       </div>
     </main>

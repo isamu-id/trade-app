@@ -217,12 +217,17 @@ function OfferCardItem({
   );
 }
 
-export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] }) {
-  const [removedIds, setRemovedIds] = useState<string[]>([]);
-  const offers = allOffers.filter((o) => !removedIds.includes(o.id));
+function OfferSection({
+  title,
+  offers,
+  onRemoved,
+}: {
+  title: string;
+  offers: OfferCard[];
+  onRemoved: (id: string) => void;
+}) {
   const active = offers.filter((o) => o.status === "accepted" || o.status === "pending");
   const done = offers.filter((o) => o.status === "completed" || o.status === "cancelled");
-
   const [tab, setTab] = useState<"active" | "done">("active");
 
   const tabs = [
@@ -233,7 +238,9 @@ export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] 
   const current = tab === "active" ? active : done;
 
   return (
-    <>
+    <section className="mb-12">
+      <h1 className="mb-4 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+
       {/* タブ */}
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((t) => (
@@ -258,7 +265,7 @@ export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] 
 
       {/* オファー一覧 */}
       {current.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-hairline py-16 text-center">
+        <div className="rounded-2xl border-2 border-dashed border-hairline py-12 text-center">
           <p className="text-sm text-subtle">
             {tab === "active" ? "取引中・承諾待ちのオファーはありません" : "完了したオファーはありません"}
           </p>
@@ -266,14 +273,31 @@ export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] 
       ) : (
         <div className="flex flex-col gap-3">
           {current.map((offer) => (
-            <OfferCardItem
-              key={offer.id}
-              offer={offer}
-              onRemoved={(id) => setRemovedIds((prev) => [...prev, id])}
-            />
+            <OfferCardItem key={offer.id} offer={offer} onRemoved={onRemoved} />
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+export default function OffersTabs({ offers: allOffers }: { offers: OfferCard[] }) {
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const offers = allOffers.filter((o) => !removedIds.includes(o.id));
+  const handleRemoved = (id: string) => setRemovedIds((prev) => [...prev, id]);
+
+  return (
+    <>
+      <OfferSection
+        title="オファーされたもの"
+        offers={offers.filter((o) => o.isIncoming)}
+        onRemoved={handleRemoved}
+      />
+      <OfferSection
+        title="オファーしたもの"
+        offers={offers.filter((o) => !o.isIncoming)}
+        onRemoved={handleRemoved}
+      />
     </>
   );
 }
