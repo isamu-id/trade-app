@@ -1,7 +1,7 @@
 export const THEME_KEY = "kaecco-theme";
 export const DEFAULT_COLOR = "#b8860b";
 
-export type TextMode = "auto" | "white" | "dark";
+export type TextMode = "white" | "dark";
 
 export const PRESET_COLORS: { name: string; hex: string }[] = [
   { name: "ゴールド", hex: "#b8860b" },
@@ -54,9 +54,7 @@ export function computeTheme(hex: string, mode: string): ThemeValues {
 
   // メインカラーのボタンの上に置く文字の色
   const dark = shade(base, 0.6);
-  let on = white;
-  if (mode === "dark") on = dark;
-  else if (mode === "auto" && ratio(white, base) < 3) on = dark;
+  const on = mode === "dark" ? dark : white;
 
   return { gold: str(base), soft: str(soft), ink: str(ink), on: str(on) };
 }
@@ -81,10 +79,10 @@ export function readSavedTheme(): { color: string; mode: TextMode } | null {
   try {
     const raw = localStorage.getItem(THEME_KEY);
     if (!raw) return null;
-    if (/^#[0-9a-fA-F]{6}$/.test(raw)) return { color: raw, mode: "auto" }; // 旧形式
+    if (/^#[0-9a-fA-F]{6}$/.test(raw)) return { color: raw, mode: "white" }; // 旧形式
     const v = JSON.parse(raw);
     if (v && /^#[0-9a-fA-F]{6}$/.test(v.c)) {
-      return { color: v.c, mode: v.t === "white" || v.t === "dark" ? v.t : "auto" };
+      return { color: v.c, mode: v.t === "dark" ? "dark" : "white" };
     }
   } catch {}
   return null;
@@ -92,7 +90,7 @@ export function readSavedTheme(): { color: string; mode: TextMode } | null {
 
 export function saveTheme(color: string, mode: TextMode) {
   try {
-    if (color.toLowerCase() === DEFAULT_COLOR && mode === "auto") {
+    if (color.toLowerCase() === DEFAULT_COLOR && mode === "white") {
       localStorage.removeItem(THEME_KEY);
     } else {
       localStorage.setItem(THEME_KEY, JSON.stringify({ c: color.toLowerCase(), t: mode }));
@@ -101,4 +99,4 @@ export function saveTheme(color: string, mode: TextMode) {
 }
 
 // 画面を描く前に、保存済みの色を反映するスクリプト（色のちらつき防止）
-export const THEME_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(!raw)return;var hex=raw,mode="auto";if(raw.charAt(0)!=="#"){var v=JSON.parse(raw);hex=v.c;mode=v.t==="white"||v.t==="dark"?v.t:"auto"}if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;var t=(${computeTheme.toString()})(hex,mode);var s=document.documentElement.style;s.setProperty("--color-gold",t.gold);s.setProperty("--color-gold-soft",t.soft);s.setProperty("--color-gold-ink",t.ink);s.setProperty("--color-on-gold",t.on)}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(!raw)return;var hex=raw,mode="white";if(raw.charAt(0)!=="#"){var v=JSON.parse(raw);hex=v.c;mode=v.t==="dark"?"dark":"white"}if(!/^#[0-9a-fA-F]{6}$/.test(hex))return;var t=(${computeTheme.toString()})(hex,mode);var s=document.documentElement.style;s.setProperty("--color-gold",t.gold);s.setProperty("--color-gold-soft",t.soft);s.setProperty("--color-gold-ink",t.ink);s.setProperty("--color-on-gold",t.on)}catch(e){}})();`;

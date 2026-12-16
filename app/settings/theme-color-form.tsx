@@ -12,14 +12,13 @@ import {
 } from "@/lib/theme";
 
 const MODES: { key: TextMode; label: string }[] = [
-  { key: "auto", label: "自動" },
   { key: "white", label: "白" },
   { key: "dark", label: "濃い色" },
 ];
 
 export default function ThemeColorForm() {
   const [color, setColor] = useState(DEFAULT_COLOR);
-  const [mode, setMode] = useState<TextMode>("auto");
+  const [mode, setMode] = useState<TextMode>("white");
 
   useEffect(() => {
     const saved = readSavedTheme();
@@ -39,9 +38,9 @@ export default function ThemeColorForm() {
 
   function reset() {
     setColor(DEFAULT_COLOR);
-    setMode("auto");
+    setMode("white");
     resetTheme();
-    saveTheme(DEFAULT_COLOR, "auto");
+    saveTheme(DEFAULT_COLOR, "white");
   }
 
   return (
@@ -97,7 +96,7 @@ export default function ThemeColorForm() {
       <section className="rounded-2xl border border-hairline p-5">
         <p className="mb-1 text-sm font-medium text-ink">ボタンの文字の色</p>
         <p className="mb-4 text-xs text-subtle">
-          「自動」は、色の明るさに合わせて、読みやすい方を選びます。
+          基本は白です。明るい色を選んで、白い文字が読みにくいときは「濃い色」に切り替えてください。
         </p>
         <div className="flex gap-2">
           {MODES.map((m) => (
