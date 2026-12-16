@@ -118,13 +118,19 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
                 <p className="text-sm text-gold-ink/80">指定なし（自由にオファーしてみましょう）</p>
               )}
             </div>
+            {item.status === "traded" && (
+              <span className="mb-2 mr-2 inline-block rounded-full bg-neutral-100 px-3 py-1 text-xs text-subtle">この商品は取引中です</span>
+            )}
             {isOwner && (
               <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink">自分が出品した商品です</span>
             )}
-            {!isOwner && hasPendingOffer && (
+            {!isOwner && item.status === "traded" && (
+              <p className="text-sm text-subtle">現在ほかの方と取引中のため、オファーは送れません。</p>
+            )}
+            {!isOwner && item.status !== "traded" && hasPendingOffer && (
               <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink">交渉中です</span>
             )}
-            {!isOwner && !hasPendingOffer && <OfferButton requestingItemId={item.id} revieweeId={item.owner_id} revieweeTroubleCount={ownerTroubleCount} />}
+            {!isOwner && item.status !== "traded" && !hasPendingOffer && <OfferButton requestingItemId={item.id} revieweeId={item.owner_id} revieweeTroubleCount={ownerTroubleCount} />}
           </div>
         </div>
 

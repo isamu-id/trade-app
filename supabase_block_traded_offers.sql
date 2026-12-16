@@ -1,0 +1,12 @@
+-- 取引中(traded)の商品へのオファーを、サーバー側でも禁止する
+-- 先に次を実行して、現在の create_trade_offer の中身を確認してください:
+--   select pg_get_functiondef('create_trade_offer(uuid, uuid)'::regprocedure);
+-- その結果をもとに、関数の先頭に下記のチェックを足してください。
+--
+--   if exists (
+--     select 1 from items
+--     where id in (p_offering_item_id, p_requesting_item_id)
+--       and status <> 'available'
+--   ) then
+--     raise exception 'item is locked';
+--   end if;
