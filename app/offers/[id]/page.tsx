@@ -2,7 +2,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import OfferActions from "./offer-actions";
-import CancelOfferButton from "./cancel-offer-button";
 import Chat from "./chat";
 import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
@@ -75,16 +74,18 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             オファー一覧
           </Link>
-          {isRequestedOwner && offer.status === "pending" ? (
-            <OfferActions offerId={offer.id} />
+          {offer.status === "pending" && (isRequestedOwner || isOfferer) ? (
+            <OfferActions
+              offerId={offer.id}
+              isReceiver={isRequestedOwner}
+              myAccepted={isOfferer ? !!offer.offerer_accepted : !!offer.requester_accepted}
+              otherAccepted={isOfferer ? !!offer.requester_accepted : !!offer.offerer_accepted}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
                 {statusLabel}
               </span>
-              {isOfferer && offer.status === "pending" && (
-                <CancelOfferButton offerId={offer.id} />
-              )}
             </div>
           )}
         </div>
@@ -121,6 +122,16 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             </div>
           </div>
         </div>
+
+        {offer.status === "pending" && (
+          <div className="mb-4 rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-xs text-subtle">
+            {(isOfferer ? offer.offerer_accepted : offer.requester_accepted)
+              ? "あなたは承諾済みです。相手が承諾すると取引が成立します。"
+              : (isOfferer ? offer.requester_accepted : offer.offerer_accepted)
+                ? "相手は承諾済みです。あなたが承諾すると取引が成立します。"
+                : "取引を成立させるには、お互いの承諾が必要です。承諾はどちらが先でもかまいません。"}
+          </div>
+        )}
 
         {/* 取引フロー */}
         {offer.status === "accepted" && (

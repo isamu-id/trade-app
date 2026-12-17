@@ -10,6 +10,8 @@ type OfferCard = {
   id: string;
   status: "pending" | "accepted" | "completed" | "cancelled" | "rejected";
   isIncoming: boolean;
+  myAccepted: boolean;
+  otherAccepted: boolean;
   myItem: { id: string; title: string; images: string[] | null } | null;
   theirItem: { id: string; title: string; images: string[] | null } | null;
   partnerUsername: string;
@@ -87,9 +89,13 @@ function OfferCardItem({
   const [error, setError] = useState("");
 
   const statusBadge = {
-    pending: offer.isIncoming
-      ? { label: "あなたへのオファー", cls: "bg-ink text-white" }
-      : { label: "承諾待ち", cls: "bg-amber-50 text-amber-600 border border-amber-200" },
+    pending: offer.myAccepted
+      ? { label: "相手の承諾待ち", cls: "bg-amber-50 text-amber-600 border border-amber-200" }
+      : offer.isIncoming
+        ? { label: "あなたへのオファー", cls: "bg-ink text-white" }
+        : offer.otherAccepted
+          ? { label: "相手は承諾済み", cls: "bg-gold-soft text-gold-ink border border-gold/30" }
+          : { label: "承諾待ち", cls: "bg-amber-50 text-amber-600 border border-amber-200" },
     accepted: { label: "取引中", cls: "bg-gold-soft text-gold-ink border border-gold/30" },
     completed: { label: "完了", cls: "bg-neutral-100 text-subtle" },
     cancelled: { label: "キャンセル", cls: "bg-neutral-100 text-subtle" },
@@ -120,7 +126,7 @@ function OfferCardItem({
       <Link
         href={`/offers/${offer.id}`}
         className={`block rounded-2xl border bg-white p-4 transition hover:shadow-md ${
-          offer.isIncoming && offer.status === "pending"
+          offer.status === "pending" && !offer.myAccepted && (offer.isIncoming || offer.otherAccepted)
             ? "border-l-4 border-l-gold border-y-hairline border-r-hairline"
             : "border-hairline"
         }`}
@@ -152,8 +158,10 @@ function OfferCardItem({
               <span className="text-xs text-subtle">
                 {new Date(offer.createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long" })}
               </span>
-            ) : offer.isIncoming && offer.status === "pending" ? (
+            ) : offer.status === "pending" && !offer.myAccepted && (offer.isIncoming || offer.otherAccepted) ? (
               <span className="text-xs font-medium text-gold-ink">要承諾 →</span>
+            ) : offer.status === "pending" && offer.myAccepted ? (
+              <span className="text-xs text-subtle">承諾済み</span>
             ) : (
               <span className="text-xs text-subtle">送信済み</span>
             )}
