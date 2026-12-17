@@ -35,6 +35,12 @@ export default async function OfferDetailPage({ params }: { params: { id: string
     .eq("id", partnerId)
     .single();
 
+  const { data: myReview } = await supabase
+    .from("reviews").select("id")
+    .eq("offer_id", params.id)
+    .eq("reviewer_id", auth.user.id)
+    .maybeSingle();
+
   const { data: messages } = await supabase
     .from("messages").select("*")
     .eq("offer_id", params.id)
@@ -135,7 +141,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             <p className="mt-1 text-xs text-gold-ink/70">ありがとうございました！</p>
             <Link
               href={`/offers/${offer.id}/review`}
-              className="mt-3 inline-block rounded-full bg-gold px-4 py-2 text-xs font-medium text-on-gold hover:bg-gold/90 transition"
+              className="mt-3 inline-block rounded-full bg-pink-100 px-4 py-2 text-xs font-medium text-pink-700 hover:bg-pink-200 transition"
             >
               相手を評価する →
             </Link>
@@ -160,6 +166,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
           currentUserId={auth.user.id}
           initialMessages={messages ?? []}
           offerStatus={offer.status}
+          hasReviewed={!!myReview}
         />
       </div>
     </main>

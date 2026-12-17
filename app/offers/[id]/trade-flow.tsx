@@ -111,6 +111,19 @@ export default function TradeFlow({
     const { error } = await supabase.rpc("mark_received", { offer_id: offerId });
     setLoading(false);
     if (error) { alert("エラー: " + error.message); return; }
+
+    // お互いの受け取りが完了して取引完了になったら、評価のお願いをチャットに表示
+    const { data: updated } = await supabase
+      .from("trade_offers").select("status").eq("id", offerId).single();
+    if (updated?.status === "completed") {
+      const { data: authData } = await supabase.auth.getUser();
+      await supabase.from("messages").insert({
+        offer_id: offerId,
+        sender_id: authData.user?.id,
+        content: "⭐ お互いの受け取りが完了しました。相手を評価してください。",
+      });
+    }
+
     router.refresh();
   }
 

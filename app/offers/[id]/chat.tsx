@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import TroubleManager from "./trouble-manager";
 import type { Message } from "@/types/database";
@@ -10,11 +11,13 @@ export default function Chat({
   currentUserId,
   initialMessages,
   offerStatus,
+  hasReviewed = false,
 }: {
   offerId: string;
   currentUserId: string;
   initialMessages: Message[];
   offerStatus: string;
+  hasReviewed?: boolean;
 }) {
   const supabase = createClient();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -95,7 +98,7 @@ export default function Chat({
       {/* メッセージエリア */}
       <div className="flex min-h-64 flex-col gap-3 overflow-y-auto rounded-2xl border border-hairline bg-neutral-50 p-4">
         {messages.map((m) => {
-          const isSystem = !m.sender_id || m.content.startsWith("🤝") || m.content.startsWith("🎉") || m.content.startsWith("🎁") || m.content.startsWith("📦") || m.content.startsWith("🚨");
+          const isSystem = !m.sender_id || m.content.startsWith("🤝") || m.content.startsWith("🎉") || m.content.startsWith("🎁") || m.content.startsWith("📦") || m.content.startsWith("⭐") || m.content.startsWith("🚨");
           const isImage = m.content.startsWith("img:");
           const isTrack = m.content.startsWith("track:");
           const isMe = m.sender_id === currentUserId;
@@ -140,14 +143,26 @@ export default function Chat({
           }
 
           if (isSystem) {
-            const text = m.content.replace(/^(🤝|🎉|🎁|🚨) /, "");
-            const emoji = m.content.match(/^(🤝|🎉|🎁|🚨)/)?.[0] ?? "📢";
+            const text = m.content.replace(/^(🤝|🎉|🎁|📦|⭐|🚨) /, "");
+            const emoji = m.content.match(/^(🤝|🎉|🎁|📦|⭐|🚨)/)?.[0] ?? "📢";
+            const isReviewPrompt = m.content.startsWith("⭐");
             return (
-              <div key={m.id} className="flex flex-col items-center gap-1 py-1">
+              <div key={m.id} className="flex flex-col items-center gap-2 py-1">
                 <div className="flex items-center gap-2 rounded-xl border border-hairline bg-white px-4 py-2">
                   <span className="text-base">{emoji}</span>
                   <p className="text-xs text-subtle">{text}</p>
                 </div>
+                {isReviewPrompt &&
+                  (hasReviewed ? (
+                    <span className="rounded-full bg-neutral-100 px-4 py-2 text-xs text-subtle">評価済みです ✓</span>
+                  ) : (
+                    <Link
+                      href={`/offers/${offerId}/review`}
+                      className="rounded-full bg-pink-100 px-4 py-2 text-xs font-medium text-pink-700 transition hover:bg-pink-200"
+                    >
+                      相手を評価する →
+                    </Link>
+                  ))}
               </div>
             );
           }
