@@ -23,6 +23,7 @@ export default function OfferButton({
   const [myItems, setMyItems] = useState<ItemWithLock[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -81,14 +82,12 @@ export default function OfferButton({
       return;
     }
 
-    await supabase.from("messages").insert({
-      offer_id: offerId,
-      sender_id: auth.user.id,
-      content: "🤝 取引が始まりました。メッセージを送って、取引をはじめましょう。",
-    });
-
+    // オファーを送っただけでは取引は始まらないので、チャットには移動せず、送信完了を知らせる
     setLoading(false);
-    router.push(`/offers/${offerId}`);
+    setOpen(false);
+    setSelectedId(null);
+    setSent(true);
+
   }
 
   const availableItems = myItems.filter((i) => !i.lockReason);
@@ -153,6 +152,34 @@ export default function OfferButton({
             {loading && <Spinner />}
             {loading ? "送信中..." : "このアイテムで提案する"}
           </button>
+        </div>
+      )}
+      {sent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5">
+          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
+            <p className="mb-3 text-3xl" aria-hidden="true">✉️</p>
+            <p className="text-base font-semibold text-ink">オファーが送られました。</p>
+            <p className="mt-1 text-sm text-subtle">承認をお待ちください。</p>
+            <p className="mt-3 text-xs leading-relaxed text-subtle">
+              相手が承諾すると取引が始まり、チャットが開きます。
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => { setSent(false); router.refresh(); }}
+                className="rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold transition hover:bg-gold/90"
+              >
+                閉じる
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/offers/sent")}
+                className="rounded-full border border-hairline py-2.5 text-sm text-subtle transition hover:bg-neutral-50"
+              >
+                送ったオファーを見る
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -30,6 +30,7 @@ export default async function OffersPage() {
       offerer_profile:offerer_id(id, username)
     `)
     .or(orFilter)
+    .in("status", ["accepted", "completed", "cancelled"])
     .order("created_at", { ascending: false });
 
   // 自分が「削除（非表示）」にしたオファーは一覧から除く

@@ -234,7 +234,7 @@ function OfferSection({
   offers: OfferCard[];
   onRemoved: (id: string) => void;
 }) {
-  const active = offers.filter((o) => o.status === "accepted" || o.status === "pending");
+  const active = offers.filter((o) => o.status === "accepted");
   const done = offers.filter((o) => o.status === "completed" || o.status === "cancelled");
   const [tab, setTab] = useState<"active" | "done">("active");
 
@@ -275,7 +275,7 @@ function OfferSection({
       {current.length === 0 ? (
         <div className="rounded-2xl border-2 border-dashed border-hairline py-12 text-center">
           <p className="text-sm text-subtle">
-            {tab === "active" ? "取引中・承諾待ちのオファーはありません" : "完了したオファーはありません"}
+            {tab === "active" ? "取引中の商品はありません" : "完了したオファーはありません"}
           </p>
         </div>
       ) : (
