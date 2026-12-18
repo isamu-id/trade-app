@@ -25,7 +25,7 @@ export default async function ReceivedOffersPage() {
     const { data: offers } = await supabase
       .from("trade_offers")
       .select(`
-        id, created_at, offerer_id, requesting_item_id, requester_hidden, offerer_accepted,
+        id, created_at, offerer_id, requesting_item_id, requester_hidden, offerer_accepted, discussion_started,
         offering_item:offering_item_id(id, title, images, condition),
         offerer:offerer_id(id, username, avatar_url)
       `)
@@ -86,7 +86,7 @@ export default async function ReceivedOffersPage() {
           image: offering?.images?.[0] ?? null,
           condition: offering?.condition ?? null,
         },
-        offererAccepted: !!o.offerer_accepted,
+        discussionStarted: !!o.discussion_started,
       });
     }
 
@@ -105,7 +105,7 @@ export default async function ReceivedOffersPage() {
           ← トップに戻る
         </Link>
         <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">オファーを送られたもの</h1>
-        <p className="mb-6 text-sm text-subtle">あなたの商品に届いた、まだ答えていないオファーです。</p>
+        <p className="mb-6 text-sm text-subtle">あなたの商品に届いたオファーです。取引をはじめると、チャットで話し合えます。</p>
         <ReceivedOffers groups={groups} />
       </div>
     </main>

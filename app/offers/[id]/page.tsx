@@ -47,7 +47,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
     .order("created_at", { ascending: true });
 
   // 受けた側は、承諾するまでチャットを開かず、オファー内容の確認画面を表示する
-  if (offer.status === "pending" && isRequestedOwner && !offer.requester_accepted) {
+  if (offer.status === "pending" && isRequestedOwner && !offer.discussion_started) {
     const { data: partnerReviews } = await supabase
       .from("reviews").select("rating").eq("reviewee_id", partnerId);
     const reviewCount = partnerReviews?.length ?? 0;
@@ -83,7 +83,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
             オファー一覧
           </Link>
           <h1 className="mb-1 text-xl font-semibold tracking-tight text-ink">オファーが届いています</h1>
-          <p className="mb-5 text-sm text-subtle">内容を確認して、承諾するか決めてください。</p>
+          <p className="mb-5 text-sm text-subtle">内容を確認して、取引をはじめるか決めてください。</p>
 
           <div className="mb-4 flex items-stretch gap-2">
             <div className="flex-1 rounded-2xl border border-hairline p-3">
@@ -147,7 +147,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
           </Link>
 
           <div className="mb-4 rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-xs text-subtle">
-            承諾するまで、メッセージは送れません。承諾すると取引が成立して、チャットが開きます。
+            取引をはじめると、チャットが開いて話し合えます。承諾（取引の成立）は、話し合ったあとにできます。
           </div>
 
           <OfferDecision offerId={offer.id} />
@@ -237,7 +237,11 @@ export default async function OfferDetailPage({ params }: { params: { id: string
 
         {offer.status === "pending" && (
           <div className="mb-4 rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-xs text-subtle">
-            オファーを送りました。相手が承諾すると取引が成立して、チャットが開きます。
+            {offer.discussion_started
+              ? isRequestedOwner
+                ? "メッセージで話し合ってから、承諾するか決めてください。承諾すると取引が成立します。"
+                : "相手と話し合えます。相手が承諾すると取引が成立します。"
+              : "オファーを送りました。相手が取引をはじめると、チャットで話し合えます。"}
           </div>
         )}
 
@@ -286,6 +290,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
           initialMessages={messages ?? []}
           offerStatus={offer.status}
           hasReviewed={!!myReview}
+          canSend={offer.status !== "pending" || !!offer.discussion_started}
         />
       </div>
     </main>

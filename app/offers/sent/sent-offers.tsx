@@ -10,6 +10,7 @@ export type SentOffer = {
   id: string;
   status: "pending" | "rejected";
   createdAt: string;
+  discussionStarted: boolean;
   myItem: { title: string; image: string | null };
   theirItem: { title: string; image: string | null };
   partnerUsername: string;
@@ -88,7 +89,11 @@ export default function SentOffers({ offers }: { offers: SentOffer[] }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {o.status === "pending" ? (
+            {o.status === "pending" && o.discussionStarted ? (
+              <span className="rounded-full border border-gold/30 bg-gold-soft px-2.5 py-0.5 text-[11px] font-medium text-gold-ink">
+                話し合い中
+              </span>
+            ) : o.status === "pending" ? (
               <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-600">
                 返事待ち
               </span>

@@ -107,6 +107,7 @@ export default async function HomePage({
       .select("*", { count: "exact", head: true })
       .eq("status", "pending")
       .eq("requester_accepted", false)
+      .eq("discussion_started", false)
       .in("requesting_item_id", myItemIds);
     pendingOfferCount = count ?? 0;
   }

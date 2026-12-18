@@ -116,7 +116,7 @@ export default function OfferActions({
             <p className="text-base font-semibold text-ink">このオファーを承諾しますか？</p>
             <p className="mt-2 text-sm leading-relaxed text-subtle">
               {otherAccepted
-                ? "相手はすでに承諾しています。あなたが承諾すると取引が成立し、2つの商品は取引中になります。"
+                ? "相手はすでに承諾しています。あなたが承諾すると取引が成立し、2つの商品は取引中になります。この商品への他のオファーは自動的に取り下げられます。"
                 : "あなたが承諾します。相手も承諾すると取引が成立し、2つの商品は取引中になります。"}
             </p>
             <div className="mt-5 flex justify-end gap-2">

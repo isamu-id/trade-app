@@ -15,7 +15,7 @@ export type ReceivedOffer = {
   ratingAvg: number | null;
   ratingCount: number;
   offerItem: { title: string; image: string | null; condition: string | null };
-  offererAccepted: boolean;
+  discussionStarted: boolean;
 };
 
 export type ReceivedGroup = {
@@ -65,23 +65,19 @@ export default function ReceivedOffers({ groups }: { groups: ReceivedGroup[] }) 
     const { offer, kind } = pending;
 
     if (kind === "accept") {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) { setLoading(false); return; }
-      const { data: established, error: rpcError } = await supabase.rpc("accept_trade_offer", {
-        offer_id: offer.id,
+      const { error: rpcError } = await supabase.rpc("start_trade_discussion", {
+        p_offer_id: offer.id,
       });
       if (rpcError) {
-        setError("承諾に失敗しました: " + rpcError.message);
+        setError("取引をはじめられませんでした: " + rpcError.message);
         setLoading(false);
         return;
       }
-      if (established === true) {
-        await supabase.from("messages").insert({
-          offer_id: offer.id,
-          sender_id: auth.user.id,
-          content: "🎉 取引が成立しました。メッセージを送って、住所や受け渡し日時などを確認しましょう。商品を発送したら発送しましたボタンを押してください。",
-        });
-      }
+      // チャットに移動して話し合う
+      setLoading(false);
+      setPending(null);
+      router.push(`/offers/${offer.id}`);
+      return;
     } else {
       const { error: updError } = await supabase
         .from("trade_offers")
@@ -204,22 +200,34 @@ export default function ReceivedOffers({ groups }: { groups: ReceivedGroup[] }) 
                       <span className="flex-shrink-0 text-subtle" aria-hidden="true">›</span>
                     </Link>
 
-                    <div className="mt-3 flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => { setError(""); setPending({ offer: o, itemTitle: g.item.title, kind: "reject", othersCount: g.offers.length - 1 }); }}
-                        className="rounded-full border border-hairline px-3.5 py-1.5 text-xs text-subtle transition hover:bg-neutral-50"
-                      >
-                        ことわる
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setError(""); setPending({ offer: o, itemTitle: g.item.title, kind: "accept", othersCount: g.offers.length - 1 }); }}
-                        className="rounded-full bg-gold px-3.5 py-1.5 text-xs font-medium text-on-gold transition hover:bg-gold/90"
-                      >
-                        承諾する
-                      </button>
-                    </div>
+                    {o.discussionStarted ? (
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className="rounded-full border border-gold/30 bg-gold-soft px-2.5 py-0.5 text-[11px] font-medium text-gold-ink">話し合い中</span>
+                        <Link
+                          href={`/offers/${o.id}`}
+                          className="rounded-full bg-gold px-3.5 py-1.5 text-xs font-medium text-on-gold transition hover:bg-gold/90"
+                        >
+                          チャットを開く
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => { setError(""); setPending({ offer: o, itemTitle: g.item.title, kind: "reject", othersCount: g.offers.length - 1 }); }}
+                          className="rounded-full border border-hairline px-3.5 py-1.5 text-xs text-subtle transition hover:bg-neutral-50"
+                        >
+                          取引をことわる
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setError(""); setPending({ offer: o, itemTitle: g.item.title, kind: "accept", othersCount: g.offers.length - 1 }); }}
+                          className="rounded-full bg-gold px-3.5 py-1.5 text-xs font-medium text-on-gold transition hover:bg-gold/90"
+                        >
+                          取引をはじめる
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -241,14 +249,14 @@ export default function ReceivedOffers({ groups }: { groups: ReceivedGroup[] }) 
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-base font-semibold text-ink">
-              {pending.kind === "accept" ? "このオファーを承諾しますか？" : "このオファーをことわりますか？"}
+              {pending.kind === "accept" ? "取引をはじめますか？" : "このオファーをことわりますか？"}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-subtle">
               @{pending.offer.username}さんの「{pending.offer.offerItem.title}」と、あなたの「{pending.itemTitle}」の交換です。
             </p>
             <p className="mt-2 text-sm leading-relaxed text-subtle">
               {pending.kind === "accept"
-                ? "承諾すると取引が成立し、この商品への他のオファーは自動的に取り下げられます。"
+                ? "チャットが開いて、相手と話し合えるようになります。承諾（取引の成立）は、話し合ったあとにできます。"
                 : "相手にことわったことが伝わります。"}
             </p>
             {error && <p className="mt-3 text-xs text-red-500">{error}</p>}
@@ -270,7 +278,7 @@ export default function ReceivedOffers({ groups }: { groups: ReceivedGroup[] }) 
                 }`}
               >
                 {loading && <Spinner />}
-                {pending.kind === "accept" ? "承諾する" : "ことわる"}
+                {pending.kind === "accept" ? "はじめる" : "ことわる"}
               </button>
             </div>
           </div>

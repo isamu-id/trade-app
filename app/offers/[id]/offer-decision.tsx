@@ -18,23 +18,13 @@ export default function OfferDecision({ offerId }: { offerId: string }) {
     setError("");
 
     if (confirm === "accept") {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) { setLoading(false); return; }
-
-      const { data: established, error: rpcError } = await supabase.rpc("accept_trade_offer", {
-        offer_id: offerId,
+      const { error: rpcError } = await supabase.rpc("start_trade_discussion", {
+        p_offer_id: offerId,
       });
       if (rpcError) {
-        setError("承諾に失敗しました: " + rpcError.message);
+        setError("取引をはじめられませんでした: " + rpcError.message);
         setLoading(false);
         return;
-      }
-      if (established === true) {
-        await supabase.from("messages").insert({
-          offer_id: offerId,
-          sender_id: auth.user.id,
-          content: "🎉 取引が成立しました。メッセージを送って、住所や受け渡し日時などを確認しましょう。商品を発送したら発送しましたボタンを押してください。",
-        });
       }
     } else {
       const { error: updError } = await supabase
@@ -69,7 +59,7 @@ export default function OfferDecision({ offerId }: { offerId: string }) {
           onClick={() => { setError(""); setConfirm("accept"); }}
           className="flex-1 rounded-full bg-gold py-3 text-sm font-medium text-on-gold transition hover:bg-gold/90"
         >
-          承諾する
+          取引をはじめる
         </button>
       </div>
 
@@ -85,11 +75,11 @@ export default function OfferDecision({ offerId }: { offerId: string }) {
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-base font-semibold text-ink">
-              {confirm === "accept" ? "このオファーを承諾しますか？" : "このオファーをことわりますか？"}
+              {confirm === "accept" ? "取引をはじめますか？" : "このオファーをことわりますか？"}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-subtle">
               {confirm === "accept"
-                ? "承諾すると取引が成立し、チャットが開きます。この商品への他のオファーは自動的に取り下げられます。"
+                ? "チャットが開いて、相手と話し合えるようになります。承諾（取引の成立）は、話し合ったあとにできます。"
                 : "相手にことわったことが伝わります。"}
             </p>
             {error && <p className="mt-3 text-xs text-red-500">{error}</p>}
@@ -111,7 +101,7 @@ export default function OfferDecision({ offerId }: { offerId: string }) {
                 }`}
               >
                 {loading && <Spinner />}
-                {confirm === "accept" ? "承諾する" : "ことわる"}
+                {confirm === "accept" ? "はじめる" : "ことわる"}
               </button>
             </div>
           </div>

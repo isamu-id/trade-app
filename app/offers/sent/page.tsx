@@ -15,7 +15,7 @@ export default async function SentOffersPage() {
   const { data: offers } = await supabase
     .from("trade_offers")
     .select(`
-      id, status, created_at, offerer_hidden,
+      id, status, created_at, offerer_hidden, discussion_started,
       offering_item:offering_item_id(id, title, images),
       requesting_item:requesting_item_id(id, title, images, owner_id)
     `)
@@ -44,6 +44,7 @@ export default async function SentOffersPage() {
       id: o.id,
       status: o.status as "pending" | "rejected",
       createdAt: o.created_at,
+      discussionStarted: !!o.discussion_started,
       myItem: { title: mine?.title ?? "—", image: mine?.images?.[0] ?? null },
       theirItem: { title: theirs?.title ?? "—", image: theirs?.images?.[0] ?? null },
       partnerUsername: nameMap.get(theirs?.owner_id) ?? "不明",

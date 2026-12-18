@@ -12,12 +12,14 @@ export default function Chat({
   initialMessages,
   offerStatus,
   hasReviewed = false,
+  canSend = true,
 }: {
   offerId: string;
   currentUserId: string;
   initialMessages: Message[];
   offerStatus: string;
   hasReviewed?: boolean;
+  canSend?: boolean;
 }) {
   const supabase = createClient();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -199,6 +201,11 @@ export default function Chat({
       </div>
 
       {/* 入力エリア */}
+      {!canSend ? (
+        <div className="rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-center text-xs text-subtle">
+          相手が取引をはじめると、メッセージを送れるようになります。
+        </div>
+      ) : (
       <div className="flex items-center gap-2">
         <button
           onClick={() => fileInputRef.current?.click()}
@@ -237,6 +244,7 @@ export default function Chat({
           </svg>
         </button>
       </div>
+      )}
 
       {/* トラブル報告（取引中のみ） */}
       {offerStatus === "accepted" && (
