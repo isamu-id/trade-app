@@ -172,6 +172,17 @@ export default function Header({
               出品
             </Link>
 
+            {/* 取引中のアイテム（入れかえ矢印） */}
+            <Link
+              href="/offers"
+              aria-label="取引中のアイテム"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-gold-ink hover:bg-neutral-100"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 3l4 4-4 4" /><path d="M3 7h18" /><path d="M7 21l-4-4 4-4" /><path d="M21 17H3" />
+              </svg>
+            </Link>
+
             {/* ハンバーガー */}
             <button
               onClick={() => setDrawerOpen(true)}
@@ -321,7 +332,7 @@ export default function Header({
               <span className="text-rose-400">＋</span>出品する
             </Link>
             <Link href="/items/mine" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
-              <span className="text-rose-400">📦</span>出品した商品
+              <svg className="text-rose-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></svg>出品した商品
             </Link>
             {/* オファーを見る（2つの項目に分かれる） */}
             <button
@@ -330,7 +341,7 @@ export default function Header({
               aria-expanded={offerMenuOpen}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50"
             >
-              <span className="text-rose-400">📩</span>
+              <svg className="text-rose-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
               <span className="flex-1">オファーを見る</span>
               {pendingOfferCount > 0 && !offerMenuOpen && (
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{pendingOfferCount}</span>

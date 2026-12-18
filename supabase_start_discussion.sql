@@ -41,7 +41,7 @@ begin
   update trade_offers set discussion_started = true where id = p_offer_id;
 
   insert into messages (offer_id, sender_id, content)
-  values (p_offer_id, null, '🤝 取引がはじまりました。メッセージで話し合ってから、承諾するか決めましょう。');
+  values (p_offer_id, null, '🤝 取引がはじまりました。メッセージで話し合いましょう。');
 
   insert into notifications (user_id, title, body, offer_id)
   values (
