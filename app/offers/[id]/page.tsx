@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import OfferActions from "./offer-actions";
+import OfferDecision from "./offer-decision";
 import Chat from "./chat";
 import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
@@ -17,7 +18,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
 
   const { data: offer } = await supabase
     .from("trade_offers")
-    .select("*, offering_item:offering_item_id(id, title, images, owner_id), requesting_item:requesting_item_id(id, title, images, owner_id)")
+    .select("*, offering_item:offering_item_id(id, title, images, owner_id, condition, description), requesting_item:requesting_item_id(id, title, images, owner_id, desired_items_text)")
     .eq("id", params.id)
     .single();
 
@@ -44,6 +45,117 @@ export default async function OfferDetailPage({ params }: { params: { id: string
     .from("messages").select("*")
     .eq("offer_id", params.id)
     .order("created_at", { ascending: true });
+
+  // 受けた側は、承諾するまでチャットを開かず、オファー内容の確認画面を表示する
+  if (offer.status === "pending" && isRequestedOwner && !offer.requester_accepted) {
+    const { data: partnerReviews } = await supabase
+      .from("reviews").select("rating").eq("reviewee_id", partnerId);
+    const reviewCount = partnerReviews?.length ?? 0;
+    const avg = reviewCount > 0
+      ? partnerReviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+      : null;
+
+    const { data: partnerItems } = await supabase
+      .from("items").select("id").eq("owner_id", partnerId);
+    const partnerItemIds = partnerItems?.map((i) => i.id) ?? [];
+    const { data: partnerOffers } = await supabase
+      .from("trade_offers").select("id")
+      .or(`offerer_id.eq.${partnerId}${partnerItemIds.length > 0 ? `,requesting_item_id.in.(${partnerItemIds.join(",")})` : ""}`);
+    const partnerOfferIds = partnerOffers?.map((o) => o.id) ?? [];
+    let troubleCount = 0;
+    if (partnerOfferIds.length > 0) {
+      const { count } = await supabase
+        .from("chat_troubles")
+        .select("*", { count: "exact", head: true })
+        .in("offer_id", partnerOfferIds)
+        .neq("reporter_id", partnerId);
+      troubleCount = count ?? 0;
+    }
+
+    const theirs = offer.offering_item;
+    const mine = offer.requesting_item;
+
+    return (
+      <main className="min-h-screen bg-white text-ink antialiased">
+        <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8">
+          <Link href="/offers/received" className="mb-4 inline-flex items-center gap-1.5 text-sm text-subtle transition hover:text-gold-ink">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            オファー一覧
+          </Link>
+          <h1 className="mb-1 text-xl font-semibold tracking-tight text-ink">オファーが届いています</h1>
+          <p className="mb-5 text-sm text-subtle">内容を確認して、承諾するか決めてください。</p>
+
+          <div className="mb-4 flex items-stretch gap-2">
+            <div className="flex-1 rounded-2xl border border-hairline p-3">
+              <p className="mb-2 text-[10px] text-subtle">相手の商品</p>
+              <div className="mb-2 h-24 overflow-hidden rounded-xl bg-neutral-100">
+                {theirs?.images?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={theirs.images[0]} alt={theirs.title} className="h-full w-full object-contain" />
+                ) : null}
+              </div>
+              <p className="text-xs font-medium text-ink">{theirs?.title ?? "—"}</p>
+              {theirs?.condition && <p className="text-[11px] text-subtle">{theirs.condition}</p>}
+            </div>
+            <span className="flex items-center text-base text-gold-ink">⇄</span>
+            <div className="flex-1 rounded-2xl border border-hairline p-3">
+              <p className="mb-2 text-[10px] text-subtle">あなたの商品</p>
+              <div className="mb-2 h-24 overflow-hidden rounded-xl bg-neutral-100">
+                {mine?.images?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={mine.images[0]} alt={mine.title} className="h-full w-full object-contain" />
+                ) : null}
+              </div>
+              <p className="text-xs font-medium text-ink">{mine?.title ?? "—"}</p>
+              {mine?.desired_items_text && (
+                <p className="text-[11px] text-subtle">交換したい：{mine.desired_items_text}</p>
+              )}
+            </div>
+          </div>
+
+          {theirs?.description && (
+            <div className="mb-4 rounded-2xl bg-neutral-50 px-4 py-3">
+              <p className="mb-1 text-[11px] text-subtle">相手の商品の説明</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{theirs.description}</p>
+            </div>
+          )}
+
+          <Link
+            href={`/profile/${partnerId}`}
+            className="mb-4 flex items-center gap-3 rounded-2xl border border-hairline p-3 transition hover:bg-gold-soft"
+          >
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold-soft text-sm font-medium text-gold-ink">
+              {partner?.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={partner.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                (partner?.username ?? "?").slice(0, 1).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-ink">@{partner?.username ?? "不明"}</p>
+              <p className="text-xs text-subtle">
+                {avg !== null ? (
+                  <><span style={{ color: "#f59e0b" }}>★</span> {avg.toFixed(1)}（{reviewCount}件）</>
+                ) : (
+                  "評価なし"
+                )}
+                <span className="mx-1.5">・</span>取引トラブル {troubleCount}件
+              </p>
+            </div>
+            <span className="text-xs text-subtle">プロフィール ›</span>
+          </Link>
+
+          <div className="mb-4 rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-xs text-subtle">
+            承諾するまで、メッセージは送れません。承諾すると取引が成立して、チャットが開きます。
+          </div>
+
+          <OfferDecision offerId={offer.id} />
+          <OfferStatusWatcher offerId={offer.id} />
+        </div>
+      </main>
+    );
+  }
 
   const myItem = isOfferer ? offer.offering_item : offer.requesting_item;
   const theirItem = isOfferer ? offer.requesting_item : offer.offering_item;
@@ -125,11 +237,7 @@ export default async function OfferDetailPage({ params }: { params: { id: string
 
         {offer.status === "pending" && (
           <div className="mb-4 rounded-xl border border-hairline bg-neutral-50 px-4 py-3 text-xs text-subtle">
-            {(isOfferer ? offer.offerer_accepted : offer.requester_accepted)
-              ? "あなたは承諾済みです。相手が承諾すると取引が成立します。"
-              : (isOfferer ? offer.requester_accepted : offer.offerer_accepted)
-                ? "相手は承諾済みです。あなたが承諾すると取引が成立します。"
-                : "取引を成立させるには、お互いの承諾が必要です。承諾はどちらが先でもかまいません。"}
+            オファーを送りました。相手が承諾すると取引が成立して、チャットが開きます。
           </div>
         )}
 
