@@ -34,6 +34,7 @@ export default function Header({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [offerMenuOpen, setOfferMenuOpen] = useState(false);
   const [notifications, setNotifications] =
     useState<Notification[]>(initialNotifications);
 
@@ -322,13 +323,33 @@ export default function Header({
             <Link href="/items/mine" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">📦</span>出品した商品
             </Link>
-            <Link href="/offers/received" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+            {/* オファーを見る（2つの項目に分かれる） */}
+            <button
+              type="button"
+              onClick={() => setOfferMenuOpen((prev) => !prev)}
+              aria-expanded={offerMenuOpen}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50"
+            >
               <span className="text-rose-400">📩</span>
               <span className="flex-1">オファーを見る</span>
-              {pendingOfferCount > 0 && (
+              {pendingOfferCount > 0 && !offerMenuOpen && (
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{pendingOfferCount}</span>
               )}
-            </Link>
+              <span className={`text-xs text-neutral-400 transition-transform ${offerMenuOpen ? "rotate-180" : ""}`}>▾</span>
+            </button>
+            {offerMenuOpen && (
+              <div className="ml-9 flex flex-col gap-1 border-l border-neutral-100 pl-2">
+                <Link href="/offers/sent" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-50">
+                  <span className="flex-1">オファーを送ったもの</span>
+                </Link>
+                <Link href="/offers/received" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-neutral-600 hover:bg-neutral-50">
+                  <span className="flex-1">オファーを送られたもの</span>
+                  {pendingOfferCount > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{pendingOfferCount}</span>
+                  )}
+                </Link>
+              </div>
+            )}
             <Link href="/offers" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">⇄</span>
               <span className="flex-1">取引中のアイテム</span>

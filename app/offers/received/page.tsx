@@ -104,7 +104,7 @@ export default async function ReceivedOffersPage() {
         <Link href="/" className="-ml-1 mb-6 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-subtle transition hover:bg-gold-soft hover:text-gold-ink">
           ← トップに戻る
         </Link>
-        <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">オファーを見る</h1>
+        <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">オファーを送られたもの</h1>
         <p className="mb-6 text-sm text-subtle">あなたの商品に届いた、まだ答えていないオファーです。</p>
         <ReceivedOffers groups={groups} />
       </div>

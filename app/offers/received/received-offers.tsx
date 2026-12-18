@@ -79,7 +79,7 @@ export default function ReceivedOffers({ groups }: { groups: ReceivedGroup[] }) 
         await supabase.from("messages").insert({
           offer_id: offer.id,
           sender_id: auth.user.id,
-          content: "🎉 取引が成立しました。メッセージを送って、住所や受け渡し場所を確認しましょう。商品を発送したら発送しましたボタンを押してください。",
+          content: "🎉 取引が成立しました。メッセージを送って、住所や受け渡し日時などを確認しましょう。商品を発送したら発送しましたボタンを押してください。",
         });
       }
     } else {
