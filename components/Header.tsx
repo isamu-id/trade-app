@@ -33,7 +33,7 @@ export default function Header({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [offerDropOpen, setOfferDropOpen] = useState(false);
   const [offerMenuOpen, setOfferMenuOpen] = useState(false);
   const [notifications, setNotifications] =
     useState<Notification[]>(initialNotifications);
@@ -179,13 +179,58 @@ export default function Header({
               className="flex h-8 w-8 items-center justify-center rounded-full text-gold-ink hover:bg-neutral-100"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M17 3l4 4-4 4" /><path d="M3 7h18" /><path d="M7 21l-4-4 4-4" /><path d="M21 17H3" />
+                <path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" />
               </svg>
             </Link>
 
+            {/* オファー（クリックでドロップダウン） */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setOfferDropOpen((v) => !v);
+                  setDrawerOpen(false);
+                  setNotifOpen(false);
+                }}
+                aria-label="オファー"
+                aria-expanded={offerDropOpen}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full text-gold-ink hover:bg-neutral-100"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" />
+                </svg>
+                {pendingOfferCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
+                    {pendingOfferCount}
+                  </span>
+                )}
+              </button>
+
+              {offerDropOpen && (
+                <div className="absolute right-0 top-10 z-20 w-56 overflow-hidden rounded-2xl border border-neutral-100 bg-white p-1.5 shadow-lg">
+                  <Link
+                    href="/offers/sent"
+                    onClick={() => setOfferDropOpen(false)}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
+                  >
+                    <span className="flex-1">オファーを送ったもの</span>
+                  </Link>
+                  <Link
+                    href="/offers/received"
+                    onClick={() => setOfferDropOpen(false)}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
+                  >
+                    <span className="flex-1">オファーを送られたもの</span>
+                    {pendingOfferCount > 0 && (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] text-white">{pendingOfferCount}</span>
+                    )}
+                  </Link>
+                </div>
+              )}
+            </div>
+
             {/* ハンバーガー */}
             <button
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => { setDrawerOpen(true); setOfferDropOpen(false); setNotifOpen(false); }}
               aria-label="メニューを開く"
               className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-neutral-100"
             >
@@ -267,57 +312,13 @@ export default function Header({
                 </div>
               )}
             </div>
-
-            {/* プロフィールアイコン（クリックでドロップダウン） */}
-            <div className="relative">
-              <button
-                onClick={() => {
-                  setProfileOpen((v) => !v);
-                  setDrawerOpen(false);
-                  setNotifOpen(false);
-                }}
-                aria-label="プロフィールメニュー"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-neutral-200 hover:bg-neutral-50 transition"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-neutral-400" aria-hidden="true">
-                  <circle cx="12" cy="8" r="4"/>
-                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-                </svg>
-              </button>
-
-              {profileOpen && (
-                <div className="absolute right-0 top-10 z-20 w-40 overflow-hidden rounded-2xl border border-neutral-100 bg-white shadow-lg">
-                  <Link
-                    href={`/profile/${userId}`}
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                      <circle cx="9" cy="6" r="3.5" stroke="currentColor" strokeWidth="1.5"/>
-                      <path d="M2 15c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                    </svg>
-                    プロフィール
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                      <path d="M7 3H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                      <path d="M12 12l3-3-3-3M7 9h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    ログアウト
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </div>
 
       {/* オーバーレイ */}
-      {(drawerOpen || notifOpen || profileOpen) && (
-        <div className="fixed inset-x-0 bottom-0 top-[65px] z-10 bg-black/20" onClick={() => { setDrawerOpen(false); setNotifOpen(false); setProfileOpen(false); }} />
+      {(drawerOpen || notifOpen || offerDropOpen) && (
+        <div className="fixed inset-x-0 bottom-0 top-[65px] z-10 bg-black/20" onClick={() => { setDrawerOpen(false); setNotifOpen(false); setOfferDropOpen(false); }} />
       )}
 
       {/* ドロワー */}
@@ -328,6 +329,12 @@ export default function Header({
             <button onClick={() => setDrawerOpen(false)} aria-label="閉じる" className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-neutral-100 text-neutral-400">✕</button>
           </div>
           <div className="flex flex-col gap-1">
+            <Link href={`/profile/${userId}`} onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-rose-400" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>プロフィールを見る
+            </Link>
             <Link href="/items/new" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">＋</span>出品する
             </Link>
@@ -368,6 +375,13 @@ export default function Header({
             <Link href="/settings" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">⚙️</span>設定
             </Link>
+            <div className="my-1 h-px bg-neutral-100" />
+            <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
+              <svg className="text-neutral-400" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M7 3H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                <path d="M12 12l3-3-3-3M7 9h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>ログアウト
+            </button>
           </div>
         </div>
       </div>
