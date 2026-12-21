@@ -10,6 +10,12 @@ export default async function SettingsPage() {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/");
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("theme_color, theme_text")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
@@ -20,7 +26,11 @@ export default async function SettingsPage() {
           ← トップに戻る
         </Link>
         <h1 className="mb-6 text-2xl font-semibold tracking-tight text-ink">設定</h1>
-        <ThemeColorForm />
+        <ThemeColorForm
+          userId={auth.user.id}
+          remoteColor={profile?.theme_color ?? null}
+          remoteText={profile?.theme_text ?? null}
+        />
       </div>
     </main>
   );

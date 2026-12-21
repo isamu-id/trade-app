@@ -24,18 +24,20 @@ export default async function OffersPage() {
   const { data: offers } = await supabase
     .from("trade_offers")
     .select(`
-      id, status, offerer_id, created_at, offerer_hidden, requester_hidden, offerer_accepted, requester_accepted,
+      id, status, offerer_id, created_at, offerer_hidden, requester_hidden, offerer_accepted, requester_accepted, discussion_started,
       offering_item:offering_item_id(id, title, images, owner_id),
       requesting_item:requesting_item_id(id, title, images, owner_id),
       offerer_profile:offerer_id(id, username)
     `)
     .or(orFilter)
-    .in("status", ["accepted", "completed", "cancelled"])
+    .in("status", ["pending", "accepted", "completed", "cancelled"])
     .order("created_at", { ascending: false });
 
   // 自分が「削除（非表示）」にしたオファーは一覧から除く
+  // 承諾前のオファーは、「取引をはじめる」を押して話し合いが始まったものだけを表示する
   const visibleOffers = (offers ?? []).filter((o) =>
-    o.offerer_id === myId ? !o.offerer_hidden : !o.requester_hidden
+    (o.offerer_id === myId ? !o.offerer_hidden : !o.requester_hidden) &&
+    (o.status !== "pending" || o.discussion_started)
   );
 
   // 未読メッセージ数を取得
@@ -96,6 +98,7 @@ export default async function OffersPage() {
       id: offer.id,
       status: offer.status as "pending" | "accepted" | "completed" | "cancelled" | "rejected",
       isIncoming: !isOfferer,
+      discussionStarted: !!offer.discussion_started,
       myAccepted: !!(isOfferer ? offer.offerer_accepted : offer.requester_accepted),
       otherAccepted: !!(isOfferer ? offer.requester_accepted : offer.offerer_accepted),
       myItem: myItem ? { id: myItem.id, title: myItem.title, images: myItem.images } : null,

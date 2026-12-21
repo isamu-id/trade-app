@@ -10,6 +10,7 @@ type OfferCard = {
   id: string;
   status: "pending" | "accepted" | "completed" | "cancelled" | "rejected";
   isIncoming: boolean;
+  discussionStarted: boolean;
   myAccepted: boolean;
   otherAccepted: boolean;
   myItem: { id: string; title: string; images: string[] | null } | null;
@@ -89,7 +90,9 @@ function OfferCardItem({
   const [error, setError] = useState("");
 
   const statusBadge = {
-    pending: offer.myAccepted
+    pending: offer.discussionStarted
+      ? { label: "話し合い中", cls: "bg-gold-soft text-gold-ink border border-gold/30" }
+      : offer.myAccepted
       ? { label: "相手の承諾待ち", cls: "bg-amber-50 text-amber-600 border border-amber-200" }
       : offer.isIncoming
         ? { label: "あなたへのオファー", cls: "bg-ink text-white" }
@@ -161,7 +164,7 @@ function OfferCardItem({
             ) : offer.status === "pending" && !offer.myAccepted && (offer.isIncoming || offer.otherAccepted) ? (
               <span className="text-xs font-medium text-gold-ink">要承諾 →</span>
             ) : offer.status === "pending" && offer.myAccepted ? (
-              <span className="text-xs text-subtle">承諾済み</span>
+              <span className="text-xs text-subtle">相手の承諾待ち</span>
             ) : (
               <span className="text-xs text-subtle">送信済み</span>
             )}
@@ -234,7 +237,7 @@ function OfferSection({
   offers: OfferCard[];
   onRemoved: (id: string) => void;
 }) {
-  const active = offers.filter((o) => o.status === "accepted");
+  const active = offers.filter((o) => o.status === "accepted" || o.status === "pending");
   const done = offers.filter((o) => o.status === "completed" || o.status === "cancelled");
   const [tab, setTab] = useState<"active" | "done">("active");
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   DEFAULT_COLOR,
   PRESET_COLORS,
@@ -16,11 +17,44 @@ const MODES: { key: TextMode; label: string }[] = [
   { key: "dark", label: "濃い色" },
 ];
 
-export default function ThemeColorForm() {
+export default function ThemeColorForm({
+  userId,
+  remoteColor,
+  remoteText,
+}: {
+  userId: string;
+  remoteColor: string | null;
+  remoteText: string | null;
+}) {
+  const supabase = createClient();
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [mode, setMode] = useState<TextMode>("white");
 
+  // アカウントに保存された色をデータベースへ書き込む（色を選び続けている間は、止まってから保存）
+  function saveRemote(hex: string, m: TextMode) {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    setSaveState("saving");
+    saveTimer.current = setTimeout(async () => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ theme_color: hex, theme_text: m })
+        .eq("id", userId);
+      setSaveState(error ? "error" : "saved");
+    }, 600);
+  }
+
   useEffect(() => {
+    if (remoteColor && /^#[0-9a-fA-F]{6}$/.test(remoteColor)) {
+      const m: TextMode = remoteText === "dark" ? "dark" : "white";
+      setColor(remoteColor);
+      setMode(m);
+      applyTheme(remoteColor, m);
+      saveTheme(remoteColor, m);
+      return;
+    }
     const saved = readSavedTheme();
     if (saved) {
       setColor(saved.color);
@@ -34,6 +68,7 @@ export default function ThemeColorForm() {
     setMode(nextMode);
     applyTheme(hex, nextMode);
     saveTheme(hex, nextMode);
+    saveRemote(hex, nextMode);
   }
 
   function reset() {
@@ -41,6 +76,7 @@ export default function ThemeColorForm() {
     setMode("white");
     resetTheme();
     saveTheme(DEFAULT_COLOR, "white");
+    saveRemote(DEFAULT_COLOR, "white");
   }
 
   return (
@@ -125,7 +161,12 @@ export default function ThemeColorForm() {
       </section>
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-subtle">この設定は、いま使っている端末とブラウザに保存されます。</p>
+        <p className="text-xs text-subtle">
+          {saveState === "saving" && "保存しています…"}
+          {saveState === "saved" && "アカウントに保存しました。ほかの端末でも、ログインすると同じ色になります。"}
+          {saveState === "error" && "アカウントへの保存に失敗しました。この端末には保存されています。"}
+          {saveState === "idle" && "この設定はアカウントに保存され、ほかの端末でも同じ色になります。"}
+        </p>
         <button
           type="button"
           onClick={reset}
