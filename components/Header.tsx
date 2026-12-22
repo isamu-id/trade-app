@@ -158,11 +158,23 @@ export default function Header({
       {/* ヘッダー: sticky + すりガラス効果 */}
       <div className="sticky top-0 z-30 bg-white/80 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-2 sm:px-5">
-          {/* 左: ロゴ */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/kaecco-logo.svg" alt="kaecco" className="h-10 w-auto flex-shrink-0 sm:h-12" />
+          {/* 左: ハンバーガー・ロゴ */}
+          <div className="flex min-w-0 items-center gap-1.5">
+          {/* ハンバーガー */}
+          <button
+            onClick={() => { setDrawerOpen(true); setOfferDropOpen(false); setNotifOpen(false); }}
+            aria-label="メニューを開く"
+            className="-ml-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full hover:bg-neutral-100"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+          </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/kaecco-logo.svg" alt="kaecco" className="h-10 w-auto flex-shrink-0 sm:h-12" />
+          </div>
 
-          {/* 右: ハンバーガー・更新・お知らせ（アイコンのみ）・ログアウト */}
+          {/* 右: 出品・取引中・オファー・更新・お知らせ */}
           <div className="flex flex-shrink-0 items-center gap-1">
             {/* 出品するボタン */}
             <Link
@@ -172,7 +184,7 @@ export default function Header({
               出品
             </Link>
 
-            {/* 取引中のアイテム（入れかえ矢印） */}
+            {/* 取引中のアイテム（握手） */}
             <Link
               href="/offers"
               aria-label="取引中のアイテム"
@@ -227,17 +239,6 @@ export default function Header({
                 </div>
               )}
             </div>
-
-            {/* ハンバーガー */}
-            <button
-              onClick={() => { setDrawerOpen(true); setOfferDropOpen(false); setNotifOpen(false); }}
-              aria-label="メニューを開く"
-              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-neutral-100"
-            >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
-            </button>
 
             {/* 更新ボタン（アイコンのみ） */}
             <button
