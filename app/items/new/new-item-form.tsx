@@ -1,5 +1,7 @@
 "use client";
 
+import TagInput from "@/components/TagInput";
+import { saveItemTags, type TagValue } from "@/lib/tags";
 import { SHIPPING_TYPE_OPTIONS, type ShippingType } from "@/lib/shipping/type";
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -51,6 +53,7 @@ export default function NewItemForm() {
   const [condition, setCondition] = useState("良好");
   const [desiredItemsText, setDesiredItemsText] = useState("");
   const [shippingType, setShippingType] = useState<ShippingType>("both");
+  const [tags, setTags] = useState<TagValue[]>([]);
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [thumbPreview, setThumbPreview] = useState<string | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
@@ -116,12 +119,17 @@ export default function NewItemForm() {
       imageUrls.push(urlData.publicUrl);
     }
 
-    const { error: insertError } = await supabase.from("items").insert({
+    const { data: created, error: insertError } = await supabase.from("items").insert({
       owner_id: auth.user.id, title, description, category, condition,
       desired_items_text: desiredItemsText || null, images: imageUrls, shipping_type: shippingType,
-    });
+    }).select("id").single();
+    if (insertError || !created) { setLoading(false); setError(insertError?.message ?? "出品に失敗しました"); return; }
+
+    if (tags.length > 0) {
+      const tagError = await saveItemTags(supabase, created.id, auth.user.id, tags);
+      if (tagError) { setLoading(false); setError("商品は出品されましたが、" + tagError); return; }
+    }
     setLoading(false);
-    if (insertError) { setError(insertError.message); return; }
     setSubmitted(true);
     router.push("/");
   }
@@ -224,6 +232,13 @@ export default function NewItemForm() {
             <input type="text" value={desiredItemsText} onChange={(e) => setDesiredItemsText(e.target.value)} placeholder="例: イヤホン、ゲームソフトなど" className="w-full rounded-2xl border border-hairline px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-4 focus:ring-gold-soft" />
           </div>
 
+
+
+          {/* ハッシュタグ */}
+          <div>
+            <label className="mb-1.5 block text-sm text-subtle">ハッシュタグ（任意）</label>
+            <TagInput value={tags} onChange={setTags} />
+          </div>
 
           {/* 配送形式 */}
           <div>

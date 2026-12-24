@@ -75,6 +75,14 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
     ownerTroubleCount = count ?? 0;
   }
 
+  const { data: itemTagRows } = await supabase
+    .from("item_tags")
+    .select("tags(id, name)")
+    .eq("item_id", item.id);
+  const itemTagList: { id: string; name: string }[] = (itemTagRows ?? [])
+    .map((r: any) => (Array.isArray(r.tags) ? r.tags[0] : r.tags))
+    .filter(Boolean);
+
   return (
     <main className="min-h-screen bg-white text-ink antialiased">
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8">
@@ -110,6 +118,15 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
           <div className="flex-1">
             <h1 className="mb-1.5 text-xl font-semibold tracking-tight text-ink">{item.title}</h1>
             <p className="mb-3 text-sm text-subtle">{item.category} ・ {item.condition}</p>
+            {itemTagList.length > 0 && (
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {itemTagList.map((t) => (
+                  <Link key={t.id} href={`/tag/${encodeURIComponent(t.name)}`} className="rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink transition hover:bg-gold/20">
+                    #{t.name}
+                  </Link>
+                ))}
+              </div>
+            )}
             <p className="mb-3 text-xs text-subtle">配送形式：<span className="text-ink">{shippingTypeLabel(item.shipping_type)}</span></p>
             <p className="mb-3 text-sm leading-relaxed text-subtle">{item.description}</p>
             <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3">

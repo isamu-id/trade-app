@@ -1,5 +1,7 @@
 "use client";
 
+import TagInput from "@/components/TagInput";
+import { saveItemTags, type TagValue } from "@/lib/tags";
 import { SHIPPING_TYPE_OPTIONS, normalizeShippingType, type ShippingType } from "@/lib/shipping/type";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,7 +52,7 @@ type Item = {
   owner_id: string;
 };
 
-export default function EditItemForm({ item }: { item: Item }) {
+export default function EditItemForm({ item, initialTags = [] }: { item: Item; initialTags?: TagValue[] }) {
   const supabase = createClient();
   const router = useRouter();
   const thumbRef = useRef<HTMLInputElement>(null);
@@ -61,6 +63,7 @@ export default function EditItemForm({ item }: { item: Item }) {
   const [description, setDescription] = useState(item.description ?? "");
   const [category, setCategory] = useState(item.category);
   const [condition, setCondition] = useState(item.condition);
+  const [tags, setTags] = useState<TagValue[]>(initialTags);
   const [shippingType, setShippingType] = useState<ShippingType>(normalizeShippingType(item.shipping_type));
   const [desiredItemsText, setDesiredItemsText] = useState(item.desired_items_text ?? "");
 
@@ -156,8 +159,11 @@ export default function EditItemForm({ item }: { item: Item }) {
       images: imageUrls,
     }).eq("id", item.id);
 
+    if (updateError) { setLoading(false); setError(updateError.message); return; }
+
+    const tagError = await saveItemTags(supabase, item.id, auth.user.id, tags);
     setLoading(false);
-    if (updateError) { setError(updateError.message); return; }
+    if (tagError) { setError(tagError); return; }
     router.refresh();
     router.push(`/items/${item.id}`);
   }
@@ -254,6 +260,10 @@ export default function EditItemForm({ item }: { item: Item }) {
         </div>
       </div>
 
+      <div>
+        <label className="mb-1.5 block text-sm text-subtle">ハッシュタグ（任意）</label>
+        <TagInput value={tags} onChange={setTags} />
+      </div>
       {/* 配送形式 */}
       <div>
         <label className="mb-1.5 block text-sm text-subtle">配送形式</label>

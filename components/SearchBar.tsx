@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { cleanTagName } from "@/lib/tags";
 import { useEffect, useRef, useState } from "react";
 
 export default function SearchBar() {
@@ -12,6 +13,13 @@ export default function SearchBar() {
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      // 「#タグ名」と入力したら、タグの一覧へ移動する
+      const trimmed = value.trim();
+      if (/^[#＃]/.test(trimmed)) {
+        const name = cleanTagName(trimmed);
+        if (name) router.push(`/tag/${encodeURIComponent(name)}`);
+        return;
+      }
       const params = new URLSearchParams();
       if (value.trim()) {
         params.set("q", value.trim());
