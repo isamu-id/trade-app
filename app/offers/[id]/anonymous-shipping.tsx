@@ -135,7 +135,7 @@ export default function AnonymousShipping({
             <p className="text-xs text-subtle">
               {sizeLabel} ・ {yen(currentTotal)}
             </p>
-            <button type="button" onClick={() => { setChanging(true); setNewSize(null); setChangeError(""); }} className="text-xs text-gold-ink hover:underline">
+            <button type="button" onClick={() => { setChanging(true); setNewSize(null); setChangeError(""); }} className="rounded-full bg-gold px-4 py-2 text-xs font-medium text-on-gold transition hover:bg-gold/90">
               サイズを変更する
             </button>
           </div>
