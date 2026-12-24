@@ -85,6 +85,8 @@ export async function POST(req: Request) {
     const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      // Googleでログインしているメールアドレスを、あらかじめ入れておく
+      ...(auth.user.email ? { customer_email: auth.user.email } : {}),
       line_items: [
         {
           quantity: 1,
