@@ -145,8 +145,8 @@ export default function Chat({
           }
 
           if (isSystem) {
-            const text = m.content.replace(/^(🤝|🎉|🎁|📦|⭐|🚨) /, "");
-            const emoji = m.content.match(/^(🤝|🎉|🎁|📦|⭐|🚨)/)?.[0] ?? "📢";
+            const text = m.content.replace(/^(🤝|🎉|🎁|📦|⭐|🚨|💳|📮) /, "");
+            const emoji = m.content.match(/^(🤝|🎉|🎁|📦|⭐|🚨|💳|📮)/)?.[0] ?? "📢";
             const isReviewPrompt = m.content.startsWith("⭐");
             return (
               <div key={m.id} className="flex flex-col items-center gap-2 py-1">

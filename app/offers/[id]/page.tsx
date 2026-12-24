@@ -6,12 +6,20 @@ import OfferDecision from "./offer-decision";
 import Chat from "./chat";
 import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
+import AnonymousShipping from "./anonymous-shipping";
+import { createAdminClient } from "@/lib/supabase/admin";
 import OfferStatusWatcher from "./offer-status-watcher";
 import TroubleManager from "./trouble-manager";
 
 export const dynamic = "force-dynamic";
 
-export default async function OfferDetailPage({ params }: { params: { id: string } }) {
+export default async function OfferDetailPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { paid?: string };
+}) {
   const supabase = createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/");
@@ -157,6 +165,35 @@ export default async function OfferDetailPage({ params }: { params: { id: string
     );
   }
 
+  // 匿名配送の状態（相手の住所の有無は、本人以外は読めないのでサーバー側で確認する）
+  let anon: {
+    hasMyAddress: boolean;
+    partnerHasAddress: boolean;
+    myShipment: any;
+    partnerPaid: boolean;
+  } | null = null;
+  if (offer.status === "accepted" && partnerId) {
+    try {
+      const admin = createAdminClient();
+      const { data: addrs } = await admin
+        .from("shipping_addresses").select("user_id")
+        .in("user_id", [auth.user.id, partnerId]);
+      const { data: ships } = await admin
+        .from("shipments")
+        .select("sender_id, size, total, shipping_fee, service_fee, payment_status, status, qr_payload")
+        .eq("offer_id", offer.id);
+      const mine = ships?.find((x) => x.sender_id === auth.user.id) ?? null;
+      anon = {
+        hasMyAddress: !!addrs?.some((a) => a.user_id === auth.user.id),
+        partnerHasAddress: !!addrs?.some((a) => a.user_id === partnerId),
+        myShipment: mine,
+        partnerPaid: !!ships?.some((x) => x.sender_id === partnerId && x.payment_status === "paid"),
+      };
+    } catch {
+      anon = null; // 環境変数が未設定のときは、匿名配送のカードを出さない
+    }
+  }
+
   const myItem = isOfferer ? offer.offering_item : offer.requesting_item;
   const theirItem = isOfferer ? offer.requesting_item : offer.offering_item;
 
@@ -243,6 +280,18 @@ export default async function OfferDetailPage({ params }: { params: { id: string
                 : "相手と話し合えます。相手が承諾すると取引が成立します。"
               : "オファーを送りました。相手が取引をはじめると、チャットで話し合えます。"}
           </div>
+        )}
+
+        {/* 匿名配送 */}
+        {offer.status === "accepted" && anon && (
+          <AnonymousShipping
+            offerId={offer.id}
+            hasMyAddress={anon.hasMyAddress}
+            partnerHasAddress={anon.partnerHasAddress}
+            myShipment={anon.myShipment}
+            partnerPaid={anon.partnerPaid}
+            justPaid={searchParams.paid === "1"}
+          />
         )}
 
         {/* 取引フロー */}
