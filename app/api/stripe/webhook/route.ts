@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   await admin.from("messages").insert({
     offer_id: me.offer_id,
     sender_id: null,
-    content: "📮 お互いのお支払いが完了しました。発送用のQRコードを表示しました。コンビニや営業所で、QRコードを使って発送してください。",
+    content: "📮 お互いのお支払いが完了しました。発送用のQRコードを表示しました。コンビニや営業所で、QRコードを使って発送してください。発送したら、「発送しました」ボタンを押してください。",
   });
 
   return NextResponse.json({ received: true });
