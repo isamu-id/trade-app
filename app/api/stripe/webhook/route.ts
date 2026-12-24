@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { issueShipment } from "@/lib/shipping/carrier";
+import { calcFees, type ShippingSizeKey } from "@/lib/shipping/pricing";
+import { getStripe as stripeClient } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,11 +35,25 @@ export async function POST(req: Request) {
   if (!shipmentId) return NextResponse.json({ received: true });
 
   const admin = createAdminClient();
+  const paymentIntentId: string | null =
+    typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
+  const amountTotal: number = session.amount_total ?? 0;
+
+  // サイズ変更の差額のお支払い
+  if (session.metadata?.kind === "size_change") {
+    return await applySizeChange(admin, shipmentId, session.metadata.new_size, paymentIntentId, amountTotal);
+  }
 
   // ① 支払い済みにする（同じ連絡が2回来ても、同じ結果になる）
+  const { data: cur } = await admin.from("shipments").select("payment_intents").eq("id", shipmentId).single();
+  const intents: any[] = Array.isArray(cur?.payment_intents) ? cur!.payment_intents : [];
+  const nextIntents =
+    paymentIntentId && !intents.some((p) => p.id === paymentIntentId)
+      ? [...intents, { id: paymentIntentId, amount: amountTotal, refunded: 0 }]
+      : intents;
   await admin
     .from("shipments")
-    .update({ payment_status: "paid", paid_at: new Date().toISOString() })
+    .update({ payment_status: "paid", paid_at: new Date().toISOString(), payment_intents: nextIntents })
     .eq("id", shipmentId)
     .eq("payment_status", "unpaid");
 
@@ -99,6 +115,93 @@ export async function POST(req: Request) {
     offer_id: me.offer_id,
     sender_id: null,
     content: "📮 お互いのお支払いが完了しました。発送用のQRコードを表示しました。コンビニや営業所で、QRコードを使って発送してください。発送したら、「発送しました」ボタンを押してください。",
+  });
+
+  return NextResponse.json({ received: true });
+}
+
+// サイズ変更の差額が支払われたあとの処理（料金の更新、QRの出し直し）
+async function applySizeChange(
+  admin: ReturnType<typeof createAdminClient>,
+  shipmentId: string,
+  newSize: string,
+  paymentIntentId: string | null,
+  amount: number
+) {
+  const fees = calcFees(newSize as ShippingSizeKey);
+  const { data: ship } = await admin
+    .from("shipments")
+    .select("id, offer_id, sender_id, recipient_id, status, qr_revision, payment_intents")
+    .eq("id", shipmentId)
+    .single();
+  if (!fees || !ship) return NextResponse.json({ received: true });
+
+  const intents: any[] = Array.isArray(ship.payment_intents) ? ship.payment_intents : [];
+  // すでに処理した支払いなら、何もしない（同じ連絡が2回来た場合）
+  if (paymentIntentId && intents.some((p) => p.id === paymentIntentId)) {
+    return NextResponse.json({ received: true });
+  }
+
+  // 支払いの間に発送が済んでいたら、変更せず、この追加分を返金する
+  const { data: offer } = await admin
+    .from("trade_offers")
+    .select("offerer_id, offerer_shipped, requester_shipped")
+    .eq("id", ship.offer_id)
+    .single();
+  const shipped = offer
+    ? offer.offerer_id === ship.sender_id ? offer.offerer_shipped : offer.requester_shipped
+    : false;
+  if (shipped) {
+    if (paymentIntentId) await stripeClient().refunds.create({ payment_intent: paymentIntentId });
+    return NextResponse.json({ received: true });
+  }
+
+  const nextIntents = paymentIntentId
+    ? [...intents, { id: paymentIntentId, amount, refunded: 0 }]
+    : intents;
+  const revision = (ship.qr_revision ?? 0) + 1;
+  const update: Record<string, any> = {
+    size: newSize,
+    shipping_fee: fees.shippingFee,
+    service_fee: fees.serviceFee,
+    total: fees.total,
+    payment_intents: nextIntents,
+  };
+
+  let reissued = false;
+  if (ship.status === "qr_issued") {
+    const ids = [ship.sender_id, ship.recipient_id];
+    const { data: addrs } = await admin
+      .from("shipping_addresses")
+      .select("user_id, full_name, postal_code, address, phone")
+      .in("user_id", ids);
+    const addrOf = (id: string) => {
+      const a = addrs?.find((x) => x.user_id === id);
+      return a
+        ? { fullName: a.full_name, postalCode: a.postal_code, address: a.address, phone: a.phone }
+        : { fullName: "", postalCode: "", address: "", phone: "" };
+    };
+    const result = await issueShipment({
+      shipmentId: ship.id,
+      revision,
+      sizeKey: newSize,
+      sender: addrOf(ship.sender_id),
+      recipient: addrOf(ship.recipient_id),
+    });
+    update.qr_payload = result.qrPayload;
+    update.qr_issued_at = new Date().toISOString();
+    update.qr_revision = revision;
+    reissued = true;
+  }
+
+  await admin.from("shipments").update(update).eq("id", ship.id);
+
+  await admin.from("messages").insert({
+    offer_id: ship.offer_id,
+    sender_id: null,
+    content: reissued
+      ? "📮 発送サイズが変更されました。新しいQRコードを表示しました。"
+      : "📮 発送サイズが変更されました。",
   });
 
   return NextResponse.json({ received: true });

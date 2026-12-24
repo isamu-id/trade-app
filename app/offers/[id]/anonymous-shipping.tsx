@@ -22,6 +22,7 @@ type Props = {
   partnerPaid: boolean;
   justPaid: boolean;
   required?: boolean;
+  iShipped?: boolean;
 };
 
 const yen = (n: number) => `${n.toLocaleString()}円`;
@@ -34,12 +35,16 @@ export default function AnonymousShipping({
   partnerPaid,
   justPaid,
   required = false,
+  iShipped = false,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(required || !!myShipment || justPaid);
   const [size, setSize] = useState<ShippingSizeKey>("s60");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [changing, setChanging] = useState(false);
+  const [newSize, setNewSize] = useState<ShippingSizeKey | null>(null);
+  const [changeError, setChangeError] = useState("");
 
   const fees = calcFees(size)!;
   const paid = myShipment?.payment_status === "paid";
@@ -53,6 +58,51 @@ export default function AnonymousShipping({
     const timer = setInterval(() => router.refresh(), 5000);
     return () => clearInterval(timer);
   }, [waitingForQr, router]);
+
+  // 差額のお支払いから戻った直後は、変更の反映を待って、数回だけ自動で更新する
+  useEffect(() => {
+    if (!justPaid) return;
+    let n = 0;
+    const timer = setInterval(() => {
+      router.refresh();
+      if (++n >= 5) clearInterval(timer);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [justPaid, router]);
+
+  const currentTotal = myShipment?.total ?? 0;
+  const newFees = newSize ? calcFees(newSize) : null;
+  const diff = newFees ? newFees.total - currentTotal : 0;
+
+  async function handleChangeSize() {
+    if (!newSize || diff === 0) return;
+    setChangeError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/shipping/change-size", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offerId, size: newSize }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setChangeError(json.error ?? "変更できませんでした");
+        setLoading(false);
+        return;
+      }
+      if (json.url) {
+        window.location.href = json.url;
+        return;
+      }
+      setChanging(false);
+      setNewSize(null);
+      setLoading(false);
+      router.refresh();
+    } catch {
+      setChangeError("通信に失敗しました。もう一度お試しください");
+      setLoading(false);
+    }
+  }
 
   async function handlePay() {
     setError("");
@@ -75,6 +125,58 @@ export default function AnonymousShipping({
       setLoading(false);
     }
   }
+
+  const sizeLabel = SHIPPING_SIZES.find((s) => s.key === myShipment?.size)?.label ?? "";
+  const changePanel =
+    paid && !iShipped ? (
+      <div className="mt-4 border-t border-hairline pt-3">
+        {!changing ? (
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-subtle">
+              {sizeLabel} ・ {yen(currentTotal)}
+            </p>
+            <button type="button" onClick={() => { setChanging(true); setNewSize(null); setChangeError(""); }} className="text-xs text-gold-ink hover:underline">
+              サイズを変更する
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-subtle">発送の前だけ変更できます。変更すると、いまのQRコードは使えなくなります。</p>
+            {SHIPPING_SIZES.map((s) => {
+              const f = calcFees(s.key)!;
+              const isCurrent = s.key === myShipment?.size;
+              return (
+                <label key={s.key} className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm ${isCurrent ? "opacity-50" : "cursor-pointer"} ${newSize === s.key ? "border-gold bg-gold-soft" : "border-hairline"}`}>
+                  <span className="flex items-center gap-2">
+                    <input type="radio" name="newsize" disabled={isCurrent} checked={newSize === s.key} onChange={() => setNewSize(s.key)} />
+                    <span className="text-ink">{s.label}{isCurrent ? "（いま）" : ""}</span>
+                  </span>
+                  <span className="text-ink">{yen(f.total)}</span>
+                </label>
+              );
+            })}
+            {newFees && diff !== 0 && (
+              <div className="rounded-xl bg-neutral-50 px-3 py-2 text-sm">
+                <div className="flex justify-between text-subtle"><span>いまのお支払い</span><span>{yen(currentTotal)}</span></div>
+                <div className="flex justify-between text-subtle"><span>変更後の合計</span><span>{yen(newFees.total)}</span></div>
+                <div className="mt-1 flex justify-between border-t border-hairline pt-1 font-medium text-ink">
+                  <span>{diff > 0 ? "追加でお支払い" : "差額を返金"}</span>
+                  <span>{yen(Math.abs(diff))}</span>
+                </div>
+              </div>
+            )}
+            {changeError && <p className="text-xs text-red-500">{changeError}</p>}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setChanging(false)} className="flex-1 rounded-full border border-hairline py-2.5 text-sm text-subtle hover:bg-neutral-50">やめる</button>
+              <button type="button" onClick={handleChangeSize} disabled={!newSize || loading} className="flex-1 rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold disabled:opacity-50">
+                {loading ? "処理中…" : diff > 0 ? `${yen(diff)}を支払って変更` : diff < 0 ? "変更して返金を受ける" : "サイズを選んでください"}
+              </button>
+            </div>
+            {diff < 0 && <p className="text-xs text-subtle">返金は、カードに戻るまで、数日かかることがあります。</p>}
+          </div>
+        )}
+      </div>
+    ) : null;
 
   return (
     <div className="mb-4 rounded-2xl border border-hairline p-4">
@@ -189,6 +291,7 @@ export default function AnonymousShipping({
               </p>
             </div>
           )}
+          {changePanel}
         </div>
       )}
     </div>

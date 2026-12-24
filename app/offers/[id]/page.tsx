@@ -296,6 +296,7 @@ export default async function OfferDetailPage({
             partnerPaid={anon.partnerPaid}
             justPaid={searchParams.paid === "1"}
             required={shippingMode === "anonymous"}
+            iShipped={!!(isOfferer ? offer.offerer_shipped : offer.requester_shipped)}
           />
         )}
 

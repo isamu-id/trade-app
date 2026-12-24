@@ -6,6 +6,7 @@
 
 export type ShipmentRequest = {
   shipmentId: string;
+  revision?: number; // サイズを変えてQRを出し直すたびに増える
   sizeKey: string;
   sender: { fullName: string; postalCode: string; address: string; phone: string };
   recipient: { fullName: string; postalCode: string; address: string; phone: string };
@@ -20,7 +21,7 @@ export type ShipmentResult = {
 export async function issueShipment(req: ShipmentRequest): Promise<ShipmentResult> {
   // ↓ 仮の動き。本物のAPIでは、送り状を登録して、返ってきたQRコードの情報を返す。
   return {
-    qrPayload: `KAECCO-MOCK-${req.shipmentId}`,
+    qrPayload: `KAECCO-MOCK-${req.shipmentId}-${req.revision ?? 0}`,
     isMock: true,
   };
 }
