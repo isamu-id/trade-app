@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { SHIPPING_SIZES, SERVICE_FEE_RATE, calcFees, type ShippingSizeKey } from "@/lib/shipping/pricing";
@@ -32,6 +33,7 @@ export default function AnonymousShipping({
   partnerPaid,
   justPaid,
 }: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(!!myShipment || justPaid);
   const [size, setSize] = useState<ShippingSizeKey>("s60");
   const [loading, setLoading] = useState(false);
@@ -40,6 +42,15 @@ export default function AnonymousShipping({
   const fees = calcFees(size)!;
   const paid = myShipment?.payment_status === "paid";
   const qrIssued = myShipment?.status === "qr_issued" && !!myShipment.qr_payload;
+
+  // 支払い済みで、QRコードがまだのあいだは、5秒ごとに自動で画面を更新する
+  // （相手が支払うと、こちらの画面にも自動でQRコードが出る）
+  const waitingForQr = paid && !qrIssued;
+  useEffect(() => {
+    if (!waitingForQr) return;
+    const timer = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(timer);
+  }, [waitingForQr, router]);
 
   async function handlePay() {
     setError("");

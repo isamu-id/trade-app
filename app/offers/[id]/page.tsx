@@ -6,6 +6,7 @@ import OfferDecision from "./offer-decision";
 import Chat from "./chat";
 import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
+import RefreshButton from "./refresh-button";
 import AnonymousShipping from "./anonymous-shipping";
 import { createAdminClient } from "@/lib/supabase/admin";
 import OfferStatusWatcher from "./offer-status-watcher";
@@ -232,6 +233,7 @@ export default async function OfferDetailPage({
             />
           ) : (
             <div className="flex items-center gap-2">
+              <RefreshButton />
               <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
                 {statusLabel}
               </span>
