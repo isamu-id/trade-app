@@ -21,6 +21,7 @@ type Props = {
   } | null;
   partnerPaid: boolean;
   justPaid: boolean;
+  required?: boolean;
 };
 
 const yen = (n: number) => `${n.toLocaleString()}円`;
@@ -32,9 +33,10 @@ export default function AnonymousShipping({
   myShipment,
   partnerPaid,
   justPaid,
+  required = false,
 }: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(!!myShipment || justPaid);
+  const [open, setOpen] = useState(required || !!myShipment || justPaid);
   const [size, setSize] = useState<ShippingSizeKey>("s60");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +86,9 @@ export default function AnonymousShipping({
         <div>
           <p className="text-sm font-medium text-ink">📮 匿名配送を使う</p>
           <p className="mt-0.5 text-xs text-subtle">
-            住所を知らせずに発送できます。使わない場合は、下の「自分で発送」を使ってください。
+            {required
+              ? "この取引は、匿名配送のみです。住所を知らせずに発送します。"
+              : "住所を知らせずに発送できます。使わない場合は、下の「自分で発送」を使ってください。"}
           </p>
         </div>
         <span className="text-subtle" aria-hidden="true">{open ? "−" : "＋"}</span>

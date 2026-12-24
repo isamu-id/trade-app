@@ -12,6 +12,7 @@ type TradeFlowProps = {
   requesterShipped: boolean;
   offererReceived: boolean;
   requesterReceived: boolean;
+  anonymous?: boolean; // 匿名配送のみの取引（追跡番号の入力はいらない）
 };
 
 const CARRIERS: { name: string; url: (no: string) => string }[] = [
@@ -53,7 +54,7 @@ function StepLine({ done }: { done: boolean }) {
 }
 
 export default function TradeFlow({
-  offerId, isOfferer, offererShipped, requesterShipped, offererReceived, requesterReceived,
+  offerId, isOfferer, offererShipped, requesterShipped, offererReceived, requesterReceived, anonymous = false,
 }: TradeFlowProps) {
   const supabase = createClient();
   const router = useRouter();
@@ -70,7 +71,8 @@ export default function TradeFlow({
   const bothShipped = offererShipped && requesterShipped;
 
   async function handleShipSubmit() {
-    if (!trackingNo.trim()) { setTrackingError("追跡番号を入力してください"); return; }
+    if (anonymous && !window.confirm("QRコードで発送を済ませましたか？\n発送済みにすると、取り消しはできません。")) return;
+    if (!anonymous && !trackingNo.trim()) { setTrackingError("追跡番号を入力してください"); return; }
     setLoading(true);
     setTrackingError(null);
 
@@ -78,17 +80,25 @@ export default function TradeFlow({
     const { error } = await supabase.rpc("mark_shipped", { offer_id: offerId });
     if (error) { setLoading(false); alert("エラー: " + error.message); return; }
 
-    // 追跡カードをチャットに送信
-    const carrierData = CARRIERS.find((c) => c.name === carrier);
-    const trackingUrl = carrierData?.url(trackingNo.trim()) ?? "";
-    const message = `track:${carrier}:${trackingNo.trim()}:${trackingUrl}`;
-
     const { data: authData } = await supabase.auth.getUser();
-    await supabase.from("messages").insert({
-      offer_id: offerId,
-      sender_id: authData.user?.id,
-      content: message,
-    });
+
+    if (anonymous) {
+      await supabase.from("messages").insert({
+        offer_id: offerId,
+        sender_id: authData.user?.id,
+        content: "📮 匿名配送で発送しました。",
+      });
+    } else {
+      // 追跡カードをチャットに送信
+      const carrierData = CARRIERS.find((c) => c.name === carrier);
+      const trackingUrl = carrierData?.url(trackingNo.trim()) ?? "";
+      const message = `track:${carrier}:${trackingNo.trim()}:${trackingUrl}`;
+      await supabase.from("messages").insert({
+        offer_id: offerId,
+        sender_id: authData.user?.id,
+        content: message,
+      });
+    }
 
     // お互いに発送済みになったら、受け取りの案内をチャットに表示
     if (theirShipped) {
@@ -149,7 +159,8 @@ export default function TradeFlow({
       {/* 発送フォーム */}
       {!myShipped && !showShipForm && (
         <button
-          onClick={() => setShowShipForm(true)}
+          onClick={() => (anonymous ? handleShipSubmit() : setShowShipForm(true))}
+          disabled={loading}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-gold py-2.5 text-sm font-medium text-on-gold transition hover:bg-gold/90"
         >
           発送しました

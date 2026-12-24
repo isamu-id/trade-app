@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Item } from "@/types/database";
 import Spinner from "@/components/Spinner";
+import { isShippingCompatible, shippingTypeLabel } from "@/lib/shipping/type";
 
 type ItemWithLock = Item & { lockReason?: string };
 
@@ -12,10 +13,12 @@ export default function OfferButton({
   requestingItemId,
   revieweeId,
   revieweeTroubleCount = 0,
+  requestingShippingType = "both",
 }: {
   requestingItemId: string;
   revieweeId?: string;
   revieweeTroubleCount?: number;
+  requestingShippingType?: string;
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -54,6 +57,9 @@ export default function OfferButton({
       const lockedAsRequesting = new Set(incomingOffers?.map((o) => o.requesting_item_id) ?? []);
 
       setMyItems(items.map((item) => {
+        if (!isShippingCompatible(item.shipping_type, requestingShippingType)) {
+          return { ...item, lockReason: `配送形式が合いません（${shippingTypeLabel(item.shipping_type)}）` };
+        }
         if (lockedAsOffering.has(item.id)) return { ...item, lockReason: "別のオファーで提案中" };
         if (lockedAsRequesting.has(item.id)) return { ...item, lockReason: "オファーを受け取り中" };
         return item;
@@ -114,6 +120,21 @@ export default function OfferButton({
               <span className="text-amber-500 text-sm flex-shrink-0">⚠️</span>
               <p className="text-xs text-amber-600 leading-relaxed">
                 この出品者にはトラブル報告が{revieweeTroubleCount}件あります。プロフィールを確認してからオファーしてください。
+              </p>
+            </div>
+          )}
+
+          {requestingShippingType === "anonymous" && (
+            <div className="mb-3 rounded-xl bg-gold-soft px-3 py-2.5">
+              <p className="text-xs leading-relaxed text-gold-ink">
+                この商品は匿名配送のみです。「一般配送のみ」の商品では提案できません。
+              </p>
+            </div>
+          )}
+          {requestingShippingType === "standard" && (
+            <div className="mb-3 rounded-xl bg-neutral-50 px-3 py-2.5">
+              <p className="text-xs leading-relaxed text-subtle">
+                この商品は一般配送のみです。「匿名配送のみ」の商品では提案できません。
               </p>
             </div>
           )}

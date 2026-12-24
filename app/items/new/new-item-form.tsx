@@ -1,5 +1,6 @@
 "use client";
 
+import { SHIPPING_TYPE_OPTIONS, type ShippingType } from "@/lib/shipping/type";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,7 @@ export default function NewItemForm() {
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [condition, setCondition] = useState("良好");
   const [desiredItemsText, setDesiredItemsText] = useState("");
+  const [shippingType, setShippingType] = useState<ShippingType>("both");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [thumbPreview, setThumbPreview] = useState<string | null>(null);
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
@@ -116,7 +118,7 @@ export default function NewItemForm() {
 
     const { error: insertError } = await supabase.from("items").insert({
       owner_id: auth.user.id, title, description, category, condition,
-      desired_items_text: desiredItemsText || null, images: imageUrls,
+      desired_items_text: desiredItemsText || null, images: imageUrls, shipping_type: shippingType,
     });
     setLoading(false);
     if (insertError) { setError(insertError.message); return; }
@@ -220,6 +222,23 @@ export default function NewItemForm() {
           <div>
             <label className="mb-1.5 block text-sm text-subtle">欲しいもの（任意）</label>
             <input type="text" value={desiredItemsText} onChange={(e) => setDesiredItemsText(e.target.value)} placeholder="例: イヤホン、ゲームソフトなど" className="w-full rounded-2xl border border-hairline px-4 py-3 text-sm text-ink outline-none transition focus:border-gold focus:ring-4 focus:ring-gold-soft" />
+          </div>
+
+
+          {/* 配送形式 */}
+          <div>
+            <label className="mb-1.5 block text-sm text-subtle">配送形式</label>
+            <div className="flex flex-col gap-2">
+              {SHIPPING_TYPE_OPTIONS.map((o) => (
+                <label key={o.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${shippingType === o.value ? "border-gold bg-gold-soft" : "border-hairline"}`}>
+                  <input type="radio" name="shipping_type" checked={shippingType === o.value} onChange={() => setShippingType(o.value)} className="mt-0.5 accent-gold" />
+                  <span>
+                    <span className="block text-sm text-ink">{o.label}</span>
+                    <span className="block text-xs text-subtle">{o.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
 
           {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}

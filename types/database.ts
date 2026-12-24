@@ -17,6 +17,7 @@ export type Item = {
   category: string;
   condition: string;
   desired_items_text: string | null;
+  shipping_type?: "anonymous" | "standard" | "both";
   status: ItemStatus;
   created_at: string;
 };

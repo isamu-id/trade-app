@@ -1,5 +1,6 @@
 "use client";
 
+import { SHIPPING_TYPE_OPTIONS, normalizeShippingType, type ShippingType } from "@/lib/shipping/type";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -44,6 +45,7 @@ type Item = {
   category: string;
   condition: string;
   desired_items_text: string | null;
+  shipping_type?: string | null;
   images: string[] | null;
   owner_id: string;
 };
@@ -59,6 +61,7 @@ export default function EditItemForm({ item }: { item: Item }) {
   const [description, setDescription] = useState(item.description ?? "");
   const [category, setCategory] = useState(item.category);
   const [condition, setCondition] = useState(item.condition);
+  const [shippingType, setShippingType] = useState<ShippingType>(normalizeShippingType(item.shipping_type));
   const [desiredItemsText, setDesiredItemsText] = useState(item.desired_items_text ?? "");
 
   // 既存写真（URLのまま保持、削除するとnullにする）
@@ -149,6 +152,7 @@ export default function EditItemForm({ item }: { item: Item }) {
       category,
       condition,
       desired_items_text: desiredItemsText || null,
+      shipping_type: shippingType,
       images: imageUrls,
     }).eq("id", item.id);
 
@@ -247,6 +251,22 @@ export default function EditItemForm({ item }: { item: Item }) {
           <select value={condition} onChange={(e) => setCondition(e.target.value)} className="w-full rounded-2xl border border-hairline px-4 py-3 text-sm text-ink outline-none focus:border-gold focus:ring-4 focus:ring-gold-soft">
             <option>新品</option><option>良好</option><option>使用感あり</option>
           </select>
+        </div>
+      </div>
+
+      {/* 配送形式 */}
+      <div>
+        <label className="mb-1.5 block text-sm text-subtle">配送形式</label>
+        <div className="flex flex-col gap-2">
+          {SHIPPING_TYPE_OPTIONS.map((o) => (
+            <label key={o.value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition ${shippingType === o.value ? "border-gold bg-gold-soft" : "border-hairline"}`}>
+              <input type="radio" name="shipping_type" checked={shippingType === o.value} onChange={() => setShippingType(o.value)} className="mt-0.5 accent-gold" />
+              <span>
+                <span className="block text-sm text-ink">{o.label}</span>
+                <span className="block text-xs text-subtle">{o.hint}</span>
+              </span>
+            </label>
+          ))}
         </div>
       </div>
       <div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import OfferButton from "./offer-button";
+import { shippingTypeLabel } from "@/lib/shipping/type";
 import QandA from "./q-and-a";
 import RefreshButton from "./refresh-button";
 import ImageGallery from "./image-gallery";
@@ -109,6 +110,7 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
           <div className="flex-1">
             <h1 className="mb-1.5 text-xl font-semibold tracking-tight text-ink">{item.title}</h1>
             <p className="mb-3 text-sm text-subtle">{item.category} ・ {item.condition}</p>
+            <p className="mb-3 text-xs text-subtle">配送形式：<span className="text-ink">{shippingTypeLabel(item.shipping_type)}</span></p>
             <p className="mb-3 text-sm leading-relaxed text-subtle">{item.description}</p>
             <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3">
               <p className="mb-0.5 text-xs text-gold-ink/70">交換したいもの</p>
@@ -130,7 +132,7 @@ export default async function ItemDetailPage({ params }: { params: { id: string 
             {!isOwner && item.status !== "traded" && hasPendingOffer && (
               <span className="inline-block rounded-full bg-gold-soft px-3 py-1 text-xs text-gold-ink">交渉中です</span>
             )}
-            {!isOwner && item.status !== "traded" && !hasPendingOffer && <OfferButton requestingItemId={item.id} revieweeId={item.owner_id} revieweeTroubleCount={ownerTroubleCount} />}
+            {!isOwner && item.status !== "traded" && !hasPendingOffer && <OfferButton requestingItemId={item.id} revieweeId={item.owner_id} revieweeTroubleCount={ownerTroubleCount} requestingShippingType={item.shipping_type ?? "both"} />}
           </div>
         </div>
 

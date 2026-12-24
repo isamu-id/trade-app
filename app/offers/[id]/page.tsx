@@ -6,6 +6,7 @@ import OfferDecision from "./offer-decision";
 import Chat from "./chat";
 import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
+import { effectiveShippingType } from "@/lib/shipping/type";
 import RefreshButton from "./refresh-button";
 import AnonymousShipping from "./anonymous-shipping";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,7 +28,7 @@ export default async function OfferDetailPage({
 
   const { data: offer } = await supabase
     .from("trade_offers")
-    .select("*, offering_item:offering_item_id(id, title, images, owner_id, condition, description), requesting_item:requesting_item_id(id, title, images, owner_id, desired_items_text)")
+    .select("*, offering_item:offering_item_id(id, title, images, owner_id, condition, description, shipping_type), requesting_item:requesting_item_id(id, title, images, owner_id, desired_items_text, shipping_type)")
     .eq("id", params.id)
     .single();
 
@@ -167,6 +168,7 @@ export default async function OfferDetailPage({
   }
 
   // 匿名配送の状態（相手の住所の有無は、本人以外は読めないのでサーバー側で確認する）
+  const shippingMode = effectiveShippingType(offer.offering_item?.shipping_type, offer.requesting_item?.shipping_type);
   let anon: {
     hasMyAddress: boolean;
     partnerHasAddress: boolean;
@@ -285,7 +287,7 @@ export default async function OfferDetailPage({
         )}
 
         {/* 匿名配送 */}
-        {offer.status === "accepted" && anon && (
+        {offer.status === "accepted" && anon && shippingMode !== "standard" && (
           <AnonymousShipping
             offerId={offer.id}
             hasMyAddress={anon.hasMyAddress}
@@ -293,6 +295,7 @@ export default async function OfferDetailPage({
             myShipment={anon.myShipment}
             partnerPaid={anon.partnerPaid}
             justPaid={searchParams.paid === "1"}
+            required={shippingMode === "anonymous"}
           />
         )}
 
@@ -305,6 +308,7 @@ export default async function OfferDetailPage({
             requesterShipped={offer.requester_shipped ?? false}
             offererReceived={offer.offerer_received ?? false}
             requesterReceived={offer.requester_received ?? false}
+            anonymous={shippingMode === "anonymous"}
           />
         )}
 
