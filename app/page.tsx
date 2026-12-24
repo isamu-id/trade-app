@@ -4,6 +4,7 @@ import LoginScreen from "@/components/LoginScreen";
 import Header from "@/components/Header";
 import SearchBar from "@/components/SearchBar";
 import CategoryChips from "@/components/CategoryChips";
+import HashtagChips, { type TagCount } from "@/components/HashtagChips";
 import { CATEGORIES, type Item } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,20 @@ export default async function HomePage({
       if ((count ?? 0) > 0) unreadCount++;
     }
   }
+
+  // ハッシュタグ一覧（出品中の商品が付いているタグだけ、多い順に50個まで）
+  const { data: tagRows } = await supabase
+    .from("item_tags")
+    .select("tags(name), items!inner(status)")
+    .eq("items.status", "available");
+  const tagCountMap = new Map<string, number>();
+  for (const r of (tagRows ?? []) as any[]) {
+    const t = Array.isArray(r.tags) ? r.tags[0] : r.tags;
+    if (t?.name) tagCountMap.set(t.name, (tagCountMap.get(t.name) ?? 0) + 1);
+  }
+  const hashtagList: TagCount[] = Array.from(tagCountMap, ([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ja"))
+    .slice(0, 50);
 
   // 商品一覧を取得（検索ワードがあれば絞り込み）
   let itemsQuery = supabase
@@ -162,6 +177,12 @@ export default async function HomePage({
           <div className="mb-10">
             <h2 className="mb-4 text-base font-medium text-ink">カテゴリから探す</h2>
             <CategoryChips />
+          </div>
+
+          {/* ハッシュタグ */}
+          <div className="mb-10">
+            <h2 className="mb-4 text-base font-medium text-ink">ハッシュタグから探す</h2>
+            <HashtagChips tags={hashtagList} />
           </div>
 
           {itemsByCategory.length === 0 && (
