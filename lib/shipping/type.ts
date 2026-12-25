@@ -2,8 +2,8 @@
 export type ShippingType = "anonymous" | "standard" | "both";
 
 export const SHIPPING_TYPE_OPTIONS: { value: ShippingType; label: string; hint: string }[] = [
-  { value: "both", label: "どちらでもOK", hint: "匿名配送でも、自分で発送でも取引できます" },
   { value: "anonymous", label: "匿名配送のみ", hint: "住所を知らせずに発送する方法だけで取引します" },
+  { value: "both", label: "どちらでもOK", hint: "匿名配送でも、自分で発送でも取引できます" },
   { value: "standard", label: "一般配送のみ", hint: "自分で発送する方法だけで取引します" },
 ];
 
