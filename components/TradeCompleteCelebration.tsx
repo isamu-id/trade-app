@@ -52,7 +52,13 @@ function CrackerRight() {
 }
 
 // 取引が完了したときのお祝い（クラッカーと紙吹雪）
-export default function TradeCompleteCelebration({ onClose }: { onClose: () => void }) {
+export default function TradeCompleteCelebration({
+  onClose,
+  onGoHome,
+}: {
+  onClose: () => void;
+  onGoHome: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -194,6 +200,13 @@ export default function TradeCompleteCelebration({ onClose }: { onClose: () => v
           className="mt-5 w-full rounded-full bg-gold py-3 text-sm font-medium text-on-gold transition hover:bg-gold/90"
         >
           取引画面にもどる
+        </button>
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="mt-2 w-full rounded-full border border-hairline py-3 text-sm text-subtle transition hover:bg-neutral-50"
+        >
+          トップ画面にもどる
         </button>
       </div>
     </div>

@@ -59,6 +59,11 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
     setDone(true); // お祝いの画面を出す。「取引画面にもどる」で移動する
   }
 
+  function handleGoHome() {
+    router.push("/");
+    router.refresh();
+  }
+
   function handleCloseCelebration() {
     router.push(`/offers/${offerId}`);
     router.refresh();
@@ -121,7 +126,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
           評価を確認する
         </button>
       </form>
-      {done && <TradeCompleteCelebration onClose={handleCloseCelebration} />}
+      {done && <TradeCompleteCelebration onClose={handleCloseCelebration} onGoHome={handleGoHome} />}
       {confirming && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
