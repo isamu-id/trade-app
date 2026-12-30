@@ -61,12 +61,16 @@ export default async function HomePage({
   // ハッシュタグ一覧（出品中の商品が付いているタグだけ、多い順に50個まで）
   const { data: tagRows } = await supabase
     .from("item_tags")
-    .select("tags(name), items!inner(status)")
+    .select("item_id, tags(name), items!inner(status)")
     .eq("items.status", "available");
   const tagCountMap = new Map<string, number>();
+  const itemTagNames = new Map<string, string[]>(); // 商品ごとのタグ名
   for (const r of (tagRows ?? []) as any[]) {
     const t = Array.isArray(r.tags) ? r.tags[0] : r.tags;
-    if (t?.name) tagCountMap.set(t.name, (tagCountMap.get(t.name) ?? 0) + 1);
+    if (t?.name) {
+      tagCountMap.set(t.name, (tagCountMap.get(t.name) ?? 0) + 1);
+      itemTagNames.set(r.item_id, [...(itemTagNames.get(r.item_id) ?? []), t.name]);
+    }
   }
   const hashtagList: TagCount[] = Array.from(tagCountMap, ([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ja"))
@@ -204,6 +208,8 @@ export default async function HomePage({
                   const isOwner = auth.user?.id === item.owner_id;
                   const isNegotiating = pendingItemIds.includes(item.id);
 
+                  const tagNames = itemTagNames.get(item.id) ?? [];
+
                   const cardContent = (
                     <>
                       <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-100">
@@ -218,7 +224,13 @@ export default async function HomePage({
                           <span className="flex h-full w-full items-center justify-center text-xs text-subtle">画像なし</span>
                         )}
                       </div>
-                      <p className="truncate px-0.5 pt-3 text-sm text-ink">{item.title}</p>
+                      {tagNames.length > 0 ? (
+                        <p className="truncate px-0.5 pt-3 text-sm text-gold-ink">
+                          {tagNames.map((n) => `#${n}`).join(" ")}
+                        </p>
+                      ) : (
+                        <p className="truncate px-0.5 pt-3 text-sm text-ink">{item.title}</p>
+                      )}
                     </>
                   );
 
