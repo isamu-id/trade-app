@@ -105,7 +105,7 @@ export default function TradeFlow({
       await supabase.from("messages").insert({
         offer_id: offerId,
         sender_id: authData.user?.id,
-        content: "📦 お互いの発送が完了しました。商品が到着したら、「受け取りました」ボタンを押してください。",
+        content: "📦 お互いの発送が完了しました。商品が到着したら、到着した商品を確認して、「受け取りました」ボタンを押してください。",
       });
     }
 
