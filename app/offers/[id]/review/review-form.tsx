@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Spinner from "@/components/Spinner";
+import TradeCompleteCelebration from "@/components/TradeCompleteCelebration";
 
 type Props = {
   offerId: string;
@@ -22,6 +23,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [done, setDone] = useState(false);
 
   function handleOpenConfirm(e: React.FormEvent) {
     e.preventDefault();
@@ -53,7 +55,13 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
       return;
     }
     setLoading(false);
+    setConfirming(false);
+    setDone(true); // お祝いの画面を出す。「取引画面にもどる」で移動する
+  }
+
+  function handleCloseCelebration() {
     router.push(`/offers/${offerId}`);
+    router.refresh();
   }
 
   const stars = [1, 2, 3, 4, 5];
@@ -113,6 +121,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
           評価を確認する
         </button>
       </form>
+      {done && <TradeCompleteCelebration onClose={handleCloseCelebration} />}
       {confirming && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
