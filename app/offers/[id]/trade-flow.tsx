@@ -13,6 +13,8 @@ type TradeFlowProps = {
   offererReceived: boolean;
   requesterReceived: boolean;
   anonymous?: boolean; // 匿名配送のみの取引（追跡番号の入力はいらない）
+  completed?: boolean; // 取引完了後（進捗だけを表示する）
+  hasReviewed?: boolean; // 自分が相手を評価ずみ
 };
 
 const CARRIERS: { name: string; url: (no: string) => string }[] = [
@@ -24,9 +26,9 @@ const CARRIERS: { name: string; url: (no: string) => string }[] = [
   { name: "その他", url: () => "" },
 ];
 
-function Step({ label, state }: { label: string; state: "done" | "active" | "pending" }) {
+function Step({ label, state, star = false }: { label: string; state: "done" | "active" | "pending"; star?: boolean }) {
   return (
-    <div className="flex flex-1 flex-col items-center gap-1">
+    <div className="flex w-[3.25rem] flex-shrink-0 flex-col items-center gap-1">
       <div className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
         state === "done" ? "bg-green-500 text-white" :
         state === "active" ? "bg-gold text-on-gold" :
@@ -34,6 +36,8 @@ function Step({ label, state }: { label: string; state: "done" | "active" | "pen
       }`}>
         {state === "done" ? (
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        ) : state === "active" && star ? (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.5 5.8 21 7.2 14 2 9.3 8.9 8.6"/></svg>
         ) : state === "active" ? (
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         ) : (
@@ -55,6 +59,7 @@ function StepLine({ done }: { done: boolean }) {
 
 export default function TradeFlow({
   offerId, isOfferer, offererShipped, requesterShipped, offererReceived, requesterReceived, anonymous = false,
+  completed = false, hasReviewed = false,
 }: TradeFlowProps) {
   const supabase = createClient();
   const router = useRouter();
@@ -68,7 +73,8 @@ export default function TradeFlow({
   const theirShipped = isOfferer ? requesterShipped : offererShipped;
   const myReceived = isOfferer ? offererReceived : requesterReceived;
   const theirReceived = isOfferer ? requesterReceived : offererReceived;
-  const bothShipped = offererShipped && requesterShipped;
+  const bothShipped = completed || (offererShipped && requesterShipped);
+  const bothReceived = completed || (myReceived && theirReceived);
 
   async function handleShipSubmit() {
     if (anonymous && !window.confirm("QRコードで発送を済ませましたか？\n発送済みにすると、取り消しはできません。")) return;
@@ -142,22 +148,20 @@ export default function TradeFlow({
       <p className="mb-3 text-xs text-subtle">取引の進捗</p>
 
       {/* ステッププログレス */}
-      <div className="flex items-start mb-4">
+      <div className={`flex items-start ${completed ? "" : "mb-4"}`}>
         <Step label="承諾" state="done" />
-        <StepLine done={myShipped} />
-        <Step label="自分の発送" state={myShipped ? "done" : "active"} />
-        <StepLine done={theirShipped} />
-        <Step label="相手の発送" state={theirShipped ? "done" : myShipped ? "active" : "pending"} />
-        {bothShipped && (
-          <>
-            <StepLine done={myReceived && theirReceived} />
-            <Step label="受取完了" state={myReceived && theirReceived ? "done" : "active"} />
-          </>
-        )}
+        <StepLine done={completed || myShipped} />
+        <Step label="自分の発送" state={completed || myShipped ? "done" : "active"} />
+        <StepLine done={completed || theirShipped} />
+        <Step label="相手の発送" state={completed || theirShipped ? "done" : myShipped ? "active" : "pending"} />
+        <StepLine done={bothReceived} />
+        <Step label="受取完了" state={bothReceived ? "done" : bothShipped ? "active" : "pending"} />
+        <StepLine done={hasReviewed} />
+        <Step label="相手を評価" star state={hasReviewed ? "done" : bothReceived ? "active" : "pending"} />
       </div>
 
       {/* 発送フォーム */}
-      {!myShipped && !showShipForm && (
+      {!completed && !myShipped && !showShipForm && (
         <button
           onClick={() => (anonymous ? handleShipSubmit() : setShowShipForm(true))}
           disabled={loading}
@@ -167,7 +171,7 @@ export default function TradeFlow({
         </button>
       )}
 
-      {!myShipped && showShipForm && (
+      {!completed && !myShipped && showShipForm && (
         <div className="rounded-xl border border-hairline bg-neutral-50 p-4">
           <p className="mb-3 text-xs font-medium text-ink">発送情報を入力してください</p>
           <div className="flex flex-col gap-3">
@@ -214,13 +218,13 @@ export default function TradeFlow({
         </div>
       )}
 
-      {myShipped && !theirShipped && (
+      {!completed && myShipped && !theirShipped && (
         <div className="rounded-xl bg-neutral-50 px-4 py-3 text-center">
           <p className="text-xs text-subtle">相手の発送を待っています…</p>
         </div>
       )}
 
-      {bothShipped && !myReceived && (
+      {!completed && bothShipped && !myReceived && (
         <>
           <button
             onClick={handleReceived}
@@ -233,7 +237,7 @@ export default function TradeFlow({
         </>
       )}
 
-      {bothShipped && myReceived && !theirReceived && (
+      {!completed && bothShipped && myReceived && !theirReceived && (
         <div className="rounded-xl bg-neutral-50 px-4 py-3 text-center">
           <p className="text-xs text-subtle">相手の受取確認を待っています…</p>
         </div>

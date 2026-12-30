@@ -314,6 +314,19 @@ export default async function OfferDetailPage({
           />
         )}
 
+        {offer.status === "completed" && (
+          <TradeFlow
+            offerId={offer.id}
+            isOfferer={isOfferer}
+            offererShipped={true}
+            requesterShipped={true}
+            offererReceived={true}
+            requesterReceived={true}
+            completed
+            hasReviewed={!!myReview}
+          />
+        )}
+
         {/* 完了バナー */}
         {offer.status === "completed" && (
           <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-4">
