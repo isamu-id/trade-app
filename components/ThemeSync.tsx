@@ -5,8 +5,17 @@ import { createClient } from "@/lib/supabase/client";
 import { applyTheme, saveTheme, type TextMode } from "@/lib/theme";
 
 // ログインしているとき、アカウントに保存された色を読み込んで反映する
-export default function ThemeSync() {
+export default function ThemeSync({
+  serverTheme = null,
+}: {
+  serverTheme?: { color: string; mode: TextMode } | null;
+}) {
   useEffect(() => {
+    // サーバーがアカウントの色を読み込みずみなら、端末にも保存しておくだけでよい
+    if (serverTheme) {
+      saveTheme(serverTheme.color, serverTheme.mode);
+      return;
+    }
     (async () => {
       try {
         const supabase = createClient();
@@ -34,7 +43,7 @@ export default function ThemeSync() {
         // 読み込めなくても、端末に保存された色をそのまま使う
       }
     })();
-  }, []);
+  }, [serverTheme]);
 
   return null;
 }
