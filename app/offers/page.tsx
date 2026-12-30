@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -75,6 +76,24 @@ export default async function OffersPage() {
     : { data: [] };
   const profileMap = new Map((requesterProfiles ?? []).map((p) => [p.id, p.username]));
 
+  // お互いの決済が終わった取引は、×ボタンで取り消せない
+  const paidBothIds = new Set<string>();
+  if (offerIds.length > 0) {
+    try {
+      const admin = createAdminClient();
+      const { data: paidRows } = await admin
+        .from("shipments")
+        .select("offer_id")
+        .in("offer_id", offerIds)
+        .eq("payment_status", "paid");
+      const counts = new Map<string, number>();
+      for (const r of paidRows ?? []) counts.set(r.offer_id, (counts.get(r.offer_id) ?? 0) + 1);
+      for (const [id, n] of counts) if (n >= 2) paidBothIds.add(id);
+    } catch {
+      // 環境変数が未設定のときは、すべて取り消せる状態のままにする
+    }
+  }
+
   // OfferCardに変換
   const cards = visibleOffers.map((offer) => {
     const offeringItem = Array.isArray(offer.offering_item) ? offer.offering_item[0] : offer.offering_item;
@@ -107,6 +126,7 @@ export default async function OffersPage() {
       partnerId,
       unreadCount: unreadMap[offer.id] ?? 0,
       createdAt: offer.created_at,
+      paidBoth: paidBothIds.has(offer.id),
     };
   });
 

@@ -19,6 +19,7 @@ type OfferCard = {
   partnerId: string;
   unreadCount: number;
   createdAt: string;
+  paidBoth?: boolean; // お互いの決済が終わっている
 };
 
 function ItemThumb({
@@ -172,7 +173,8 @@ function OfferCardItem({
         </div>
       </Link>
 
-      {/* 右上の×ボタン */}
+      {/* 右上の×ボタン（お互いの決済が終わった取引中の取引では、出さない） */}
+      {!(offer.status === "accepted" && offer.paidBoth) && (
       <button
         type="button"
         onClick={() => {
@@ -186,6 +188,7 @@ function OfferCardItem({
           <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       </button>
+      )}
 
       {/* 確認画面 */}
       {confirming && (
