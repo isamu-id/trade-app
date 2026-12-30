@@ -67,9 +67,6 @@ export default function OfferActions({
   if (myAccepted) {
     return (
       <div className="flex items-center gap-2">
-        <span className="whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-600">
-          相手の承諾待ち
-        </span>
         <CancelOfferButton offerId={offerId} />
       </div>
     );
@@ -77,11 +74,6 @@ export default function OfferActions({
 
   return (
     <div className="flex items-center gap-2">
-      {otherAccepted && (
-        <span className="whitespace-nowrap rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-medium text-gold-ink">
-          相手は承諾済み
-        </span>
-      )}
       <button
         onClick={() => setConfirmingAccept(true)}
         disabled={loading}

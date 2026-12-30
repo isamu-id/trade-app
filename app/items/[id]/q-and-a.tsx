@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
@@ -29,6 +29,49 @@ export default function QandA({
   const [answerTexts, setAnswerTexts] = useState<Record<string, string>>({});
   const [answeringId, setAnsweringId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // 質問と回答を、リアルタイムで最新にする
+  useEffect(() => {
+    async function fetchQuestions() {
+      const { data } = await supabase
+        .from("questions")
+        .select("*")
+        .eq("item_id", itemId)
+        .order("created_at", { ascending: true });
+      if (data) setQuestions(data as Question[]);
+    }
+
+    const channel = supabase
+      .channel(`questions-${itemId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "questions", filter: `item_id=eq.${itemId}` },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const row = payload.new as Question;
+            setQuestions((prev) => (prev.some((q) => q.id === row.id) ? prev : [...prev, row]));
+          } else if (payload.eventType === "UPDATE") {
+            const row = payload.new as Question;
+            setQuestions((prev) => prev.map((q) => (q.id === row.id ? { ...q, ...row } : q)));
+          } else if (payload.eventType === "DELETE") {
+            const oldId = (payload.old as { id?: string }).id;
+            if (oldId) setQuestions((prev) => prev.filter((q) => q.id !== oldId));
+          }
+        }
+      )
+      .subscribe();
+
+    // 通信が切れたときのための予備の更新
+    const interval = setInterval(fetchQuestions, 20000);
+    const handleRefresh = () => fetchQuestions();
+    window.addEventListener("app:refresh", handleRefresh);
+
+    return () => {
+      supabase.removeChannel(channel);
+      clearInterval(interval);
+      window.removeEventListener("app:refresh", handleRefresh);
+    };
+  }, [itemId]);
 
   async function submitQuestion() {
     if (!questionText.trim()) return;
