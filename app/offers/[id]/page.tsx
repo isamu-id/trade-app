@@ -232,6 +232,7 @@ export default async function OfferDetailPage({
               isReceiver={isRequestedOwner}
               myAccepted={isOfferer ? !!offer.offerer_accepted : !!offer.requester_accepted}
               otherAccepted={isOfferer ? !!offer.requester_accepted : !!offer.offerer_accepted}
+              shippingMode={shippingMode}
             />
           ) : (
             <div className="flex items-center gap-2">

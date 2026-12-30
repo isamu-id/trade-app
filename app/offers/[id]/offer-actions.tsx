@@ -5,17 +5,31 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Spinner from "@/components/Spinner";
 import CancelOfferButton from "./cancel-offer-button";
+import type { ShippingType } from "@/lib/shipping/type";
+
+// 取引が成立したときに、チャットに出すお知らせ（配送形式に合わせる）
+function establishedMessage(mode: ShippingType): string {
+  if (mode === "anonymous") {
+    return "🎉 取引が成立しました。この取引は匿名配送です。「匿名配送」のカードで、荷物のサイズを選んで、送料のお支払いをしてください。お互いのお支払いが終わると、発送用のQRコードが表示されます。";
+  }
+  if (mode === "standard") {
+    return "🎉 取引が成立しました。この取引は一般配送です。メッセージで、住所や受け渡し日時などを確認し合いましょう。商品を発送したら、「発送しました」ボタンを押してください。";
+  }
+  return "🎉 取引が成立しました。匿名配送を使う場合は、「匿名配送」のカードで、荷物のサイズを選んで、送料のお支払いをしてください。自分で発送する場合は、メッセージで住所や受け渡し日時などを確認し合い、発送したら「発送しました」ボタンを押してください。";
+}
 
 export default function OfferActions({
   offerId,
   isReceiver,
   myAccepted,
   otherAccepted,
+  shippingMode = "both",
 }: {
   offerId: string;
   isReceiver: boolean;
   myAccepted: boolean;
   otherAccepted: boolean;
+  shippingMode?: ShippingType;
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -46,7 +60,7 @@ export default function OfferActions({
         await supabase.from("messages").insert({
           offer_id: offerId,
           sender_id: auth.user.id,
-          content: "🎉 取引が成立しました。メッセージを送って、住所や受け渡し日時などを確認しましょう。商品を発送したら発送しましたボタンを押してください。",
+          content: establishedMessage(shippingMode),
         });
       }
     } else {
