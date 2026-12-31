@@ -377,6 +377,19 @@ export default function Header({
               <span className="text-rose-400">⚙️</span>設定
             </Link>
             <div className="my-1 h-px bg-neutral-100" />
+            <Link href="/terms" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-neutral-400">📄</span>利用規約
+            </Link>
+            <Link href="/privacy" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-neutral-400">🔒</span>プライバシーポリシー
+            </Link>
+            <Link href="/tokushoho" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-neutral-400">🧾</span>特定商取引法の表記
+            </Link>
+            <Link href="/contact" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-neutral-400">✉️</span>お問い合わせ
+            </Link>
+            <div className="my-1 h-px bg-neutral-100" />
             <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
               <svg className="text-neutral-400" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M7 3H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
