@@ -336,7 +336,7 @@ export default function Header({
                 <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
               </svg>プロフィールを見る
             </Link>
-            <div className="my-1 h-px bg-neutral-100" />
+            <div className="my-2 h-px bg-neutral-200" />
             <Link href="/items/new" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">＋</span>出品する
             </Link>
@@ -374,11 +374,11 @@ export default function Header({
               <span className="text-rose-400">⇄</span>
               <span className="flex-1">取引中のアイテム</span>
             </Link>
-            <div className="my-1 h-px bg-neutral-100" />
+            <div className="my-2 h-px bg-neutral-200" />
             <Link href="/settings" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">⚙️</span>設定
             </Link>
-            <div className="my-1 h-px bg-neutral-100" />
+            <div className="my-2 h-px bg-neutral-200" />
             <Link href="/contact" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-neutral-400">✉️</span>お問い合わせ
             </Link>
@@ -391,7 +391,7 @@ export default function Header({
             <Link href="/tokushoho" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-neutral-400">🧾</span>特定商取引法の表記
             </Link>
-            <div className="my-1 h-px bg-neutral-100" />
+            <div className="my-2 h-px bg-neutral-200" />
             <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
               <svg className="text-neutral-400" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M7 3H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
