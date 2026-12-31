@@ -10,6 +10,7 @@ import { effectiveShippingType } from "@/lib/shipping/type";
 import RefreshButton from "./refresh-button";
 import AnonymousShipping from "./anonymous-shipping";
 import { createAdminClient } from "@/lib/supabase/admin";
+import CelebrationGate from "@/components/CelebrationGate";
 import OfferStatusWatcher from "./offer-status-watcher";
 import TroubleManager from "./trouble-manager";
 
@@ -50,6 +51,19 @@ export default async function OfferDetailPage({
     .eq("offer_id", params.id)
     .eq("reviewer_id", auth.user.id)
     .maybeSingle();
+
+  // お互いの評価がそろったか（相手の評価は、自分には見えない設定のことがあるので、サーバー側で数える）
+  let reviewCount = myReview ? 1 : 0;
+  if (offer.status === "completed") {
+    try {
+      const admin = createAdminClient();
+      const { data: rows } = await admin.from("reviews").select("reviewer_id").eq("offer_id", params.id);
+      reviewCount = new Set((rows ?? []).map((r) => r.reviewer_id)).size;
+    } catch {
+      // 数えられないときは、自分の分だけ
+    }
+  }
+  const bothReviewed = reviewCount >= 2;
 
   const { data: messages } = await supabase
     .from("messages").select("*")
@@ -324,6 +338,14 @@ export default async function OfferDetailPage({
             requesterReceived={true}
             completed
             hasReviewed={!!myReview}
+          />
+        )}
+
+        {offer.status === "completed" && (
+          <CelebrationGate
+            offerId={offer.id}
+            bothReviewed={bothReviewed}
+            waitingForPartner={!!myReview && !bothReviewed}
           />
         )}
 

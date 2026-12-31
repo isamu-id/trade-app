@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import ReviewForm from "./review-form";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,16 @@ export default async function ReviewPage({ params }: { params: { id: string } })
     );
   }
 
+  // 相手がすでに評価をしているか（していれば、自分の評価で、お互いの評価がそろう）
+  let partnerReviewed = false;
+  try {
+    const admin = createAdminClient();
+    const { data: rows } = await admin.from("reviews").select("reviewer_id").eq("offer_id", params.id);
+    partnerReviewed = (rows ?? []).some((r) => r.reviewer_id !== auth.user!.id);
+  } catch {
+    partnerReviewed = false;
+  }
+
   // revieweeのプロフィール取得
   const { data: reviewee } = await supabase
     .from("profiles")
@@ -67,6 +78,7 @@ export default async function ReviewPage({ params }: { params: { id: string } })
           offerId={params.id}
           reviewerId={auth.user.id}
           revieweeId={revieweeId!}
+          partnerReviewed={partnerReviewed}
           revieweeUsername={reviewee?.username ?? "相手"}
           tradeSummary={`${offer.offering_item?.title} ⇄ ${offer.requesting_item?.title}`}
         />

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Spinner from "@/components/Spinner";
 import TradeCompleteCelebration from "@/components/TradeCompleteCelebration";
+import { markCelebrated } from "@/lib/celebration";
 
 type Props = {
   offerId: string;
@@ -12,9 +13,10 @@ type Props = {
   revieweeId: string;
   revieweeUsername: string;
   tradeSummary: string;
+  partnerReviewed?: boolean;
 };
 
-export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUsername, tradeSummary }: Props) {
+export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUsername, tradeSummary, partnerReviewed = false }: Props) {
   const supabase = createClient();
   const router = useRouter();
   const [rating, setRating] = useState(0);
@@ -23,7 +25,7 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"both" | "waiting" | null>(null);
 
   function handleOpenConfirm(e: React.FormEvent) {
     e.preventDefault();
@@ -56,7 +58,9 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
     }
     setLoading(false);
     setConfirming(false);
-    setDone(true); // お祝いの画面を出す。「取引画面にもどる」で移動する
+    // 相手の評価もそろっていれば、お祝いを出す。まだなら、相手の評価が終わったときに、取引画面で出す
+    if (partnerReviewed) markCelebrated(offerId);
+    setDone(partnerReviewed ? "both" : "waiting");
   }
 
   function handleGoHome() {
@@ -126,7 +130,31 @@ export default function ReviewForm({ offerId, reviewerId, revieweeId, revieweeUs
           評価を確認する
         </button>
       </form>
-      {done && <TradeCompleteCelebration onClose={handleCloseCelebration} onGoHome={handleGoHome} />}
+      {done === "both" && <TradeCompleteCelebration onClose={handleCloseCelebration} onGoHome={handleGoHome} />}
+      {done === "waiting" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5">
+          <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
+            <p className="text-base font-semibold text-ink">評価を送りました</p>
+            <p className="mt-2 text-sm leading-relaxed text-subtle">
+              相手の評価もそろうと、取引画面で、取引完了のお知らせが出ます。
+            </p>
+            <button
+              type="button"
+              onClick={handleCloseCelebration}
+              className="mt-5 w-full rounded-full bg-gold py-3 text-sm font-medium text-on-gold transition hover:bg-gold/90"
+            >
+              取引画面にもどる
+            </button>
+            <button
+              type="button"
+              onClick={handleGoHome}
+              className="mt-2 w-full rounded-full border border-hairline py-3 text-sm text-subtle transition hover:bg-neutral-50"
+            >
+              トップ画面にもどる
+            </button>
+          </div>
+        </div>
+      )}
       {confirming && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
