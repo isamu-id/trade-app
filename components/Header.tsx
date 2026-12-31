@@ -373,10 +373,14 @@ export default function Header({
               <span className="text-rose-400">⇄</span>
               <span className="flex-1">取引中のアイテム</span>
             </Link>
+            <div className="my-1 h-px bg-neutral-100" />
             <Link href="/settings" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">⚙️</span>設定
             </Link>
             <div className="my-1 h-px bg-neutral-100" />
+            <Link href="/contact" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+              <span className="text-neutral-400">✉️</span>お問い合わせ
+            </Link>
             <Link href="/terms" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-neutral-400">📄</span>利用規約
             </Link>
@@ -385,9 +389,6 @@ export default function Header({
             </Link>
             <Link href="/tokushoho" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-neutral-400">🧾</span>特定商取引法の表記
-            </Link>
-            <Link href="/contact" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
-              <span className="text-neutral-400">✉️</span>お問い合わせ
             </Link>
             <div className="my-1 h-px bg-neutral-100" />
             <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
