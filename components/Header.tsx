@@ -336,6 +336,7 @@ export default function Header({
                 <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
               </svg>プロフィールを見る
             </Link>
+            <div className="my-1 h-px bg-neutral-100" />
             <Link href="/items/new" onClick={() => setDrawerOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
               <span className="text-rose-400">＋</span>出品する
             </Link>
