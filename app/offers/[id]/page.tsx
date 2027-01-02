@@ -263,9 +263,15 @@ export default async function OfferDetailPage({
           ) : (
             <div className="flex items-center gap-2">
               <RefreshButton />
-              {offer.status === "accepted" && !anon?.anyPaid ? (
-                // 取引中のあいだは、タグの代わりに「取引をやめる」を出す（お支払いが始まったあとは、今までどおりのタグ）
-                <CancelTradeButton offerId={offer.id} />
+              {offer.status === "accepted" && !offer.offerer_shipped && !offer.requester_shipped ? (
+                // 発送の前なら、タグの代わりに「取引をやめる」を出す（決済のあとなら、返金される）
+                <CancelTradeButton
+                  offerId={offer.id}
+                  myPaid={anon?.myShipment?.payment_status === "paid"}
+                  myRefund={anon?.myShipment?.payment_status === "paid" ? anon.myShipment.shipping_fee : 0}
+                  myKept={anon?.myShipment?.payment_status === "paid" ? anon.myShipment.service_fee : 0}
+                  partnerPaid={!!anon?.partnerPaid}
+                />
               ) : (
                 <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
                   {statusLabel}
