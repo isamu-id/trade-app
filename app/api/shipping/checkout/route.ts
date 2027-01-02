@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { calcFees, type ShippingSizeKey } from "@/lib/shipping/pricing";
+import { getLevelInfo } from "@/lib/level";
 
 export const runtime = "nodejs";
 
@@ -61,6 +62,17 @@ export async function POST(req: Request) {
       .maybeSingle();
     if (existing?.payment_status === "paid") {
       return NextResponse.json({ error: "すでに支払い済みです" }, { status: 400 });
+    }
+
+    // レベルに応じた、1日に使える回数の確認
+    const levelInfo = await getLevelInfo(admin, myId);
+    if (levelInfo.remainingToday <= 0) {
+      return NextResponse.json(
+        {
+          error: `今日の匿名配送は、あなたのレベル（Lv.${levelInfo.level}）の上限、${levelInfo.dailyLimit}回に達しました。日本時間の0時をすぎると、また使えます。`,
+        },
+        { status: 403 }
+      );
     }
 
     const row = {

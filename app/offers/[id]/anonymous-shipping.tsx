@@ -20,6 +20,7 @@ type Props = {
     qr_payload: string | null;
   } | null;
   partnerPaid: boolean;
+  level: { level: number; dailyLimit: number; usedToday: number; remainingToday: number };
   justPaid: boolean;
   required?: boolean;
   iShipped?: boolean;
@@ -33,6 +34,7 @@ export default function AnonymousShipping({
   partnerHasAddress,
   myShipment,
   partnerPaid,
+  level,
   justPaid,
   required = false,
   iShipped = false,
@@ -276,12 +278,20 @@ export default function AnonymousShipping({
               {partnerPaid && (
                 <p className="text-xs text-subtle">相手はお支払いが完了しています。</p>
               )}
+              <p className="text-xs text-subtle">
+                あなたのレベル：Lv.{level.level}（今日の匿名配送：{level.usedToday} / {level.dailyLimit}回）
+              </p>
+              {level.remainingToday <= 0 && (
+                <p className="rounded-xl bg-neutral-50 px-3 py-2 text-xs leading-relaxed text-subtle">
+                  今日は、匿名配送を使える回数に達しました。日本時間の0時をすぎると、また支払えます。
+                </p>
+              )}
               {error && <p className="text-sm text-red-500">{error}</p>}
 
               <button
                 type="button"
                 onClick={handlePay}
-                disabled={loading}
+                disabled={loading || level.remainingToday <= 0}
                 className="rounded-full bg-gold py-3 text-sm font-medium text-on-gold transition hover:bg-gold/90 disabled:opacity-50"
               >
                 {loading ? "決済画面を開いています…" : `${yen(fees.total)}を支払う`}

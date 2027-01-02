@@ -10,6 +10,7 @@ import { effectiveShippingType } from "@/lib/shipping/type";
 import RefreshButton from "./refresh-button";
 import AnonymousShipping from "./anonymous-shipping";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getLevelInfo } from "@/lib/level";
 import CelebrationGate from "@/components/CelebrationGate";
 import OfferStatusWatcher from "./offer-status-watcher";
 import TroubleManager from "./trouble-manager";
@@ -188,6 +189,7 @@ export default async function OfferDetailPage({
     partnerHasAddress: boolean;
     myShipment: any;
     partnerPaid: boolean;
+    level: { level: number; dailyLimit: number; usedToday: number; remainingToday: number };
   } | null = null;
   if (offer.status === "accepted" && partnerId) {
     try {
@@ -200,11 +202,18 @@ export default async function OfferDetailPage({
         .select("sender_id, size, total, shipping_fee, service_fee, payment_status, status, qr_payload")
         .eq("offer_id", offer.id);
       const mine = ships?.find((x) => x.sender_id === auth.user.id) ?? null;
+      const lv = await getLevelInfo(admin, auth.user.id);
       anon = {
         hasMyAddress: !!addrs?.some((a) => a.user_id === auth.user.id),
         partnerHasAddress: !!addrs?.some((a) => a.user_id === partnerId),
         myShipment: mine,
         partnerPaid: !!ships?.some((x) => x.sender_id === partnerId && x.payment_status === "paid"),
+        level: {
+          level: lv.level,
+          dailyLimit: lv.dailyLimit,
+          usedToday: lv.usedToday,
+          remainingToday: lv.remainingToday,
+        },
       };
     } catch {
       anon = null; // 環境変数が未設定のときは、匿名配送のカードを出さない
@@ -309,6 +318,7 @@ export default async function OfferDetailPage({
             partnerHasAddress={anon.partnerHasAddress}
             myShipment={anon.myShipment}
             partnerPaid={anon.partnerPaid}
+            level={anon.level}
             justPaid={searchParams.paid === "1"}
             required={shippingMode === "anonymous"}
             iShipped={!!(isOfferer ? offer.offerer_shipped : offer.requester_shipped)}

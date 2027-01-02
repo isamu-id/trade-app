@@ -4,6 +4,9 @@ import Link from "next/link";
 import TroubleToggle from "./trouble-toggle";
 import TroubleReportedToggle from "./trouble-reported-toggle";
 import ProfileEditForm from "./profile-edit-form";
+import LevelBadge from "@/components/LevelBadge";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { computeLevel, getLevelInfo, MIN_AVERAGE_RATING, type LevelInfo } from "@/lib/level";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +55,16 @@ export default async function ProfilePage({ params }: { params: { userId: string
   const avgRating = totalReviews > 0
     ? (reviews!.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
     : null;
+  const level = computeLevel(totalReviews, avgRating ? Number(avgRating) : null);
+  // 「あと何件でレベルアップ」や、今日の使用回数は、本人にだけ見せる
+  let ownLevel: LevelInfo | null = null;
+  if (isOwnProfile) {
+    try {
+      ownLevel = await getLevelInfo(createAdminClient(), params.userId);
+    } catch {
+      ownLevel = null;
+    }
+  }
   const starCounts = [5, 4, 3, 2, 1].map((s) => ({
     star: s,
     count: reviews?.filter((r) => r.rating === s).length ?? 0,
@@ -115,10 +128,23 @@ export default async function ProfilePage({ params }: { params: { userId: string
               )}
             </div>
             <div className="flex-1">
-              <p className="text-base font-medium text-ink">{profile.username}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-base font-medium text-ink">{profile.username}</p>
+                <LevelBadge level={level} />
+              </div>
               <p className="text-xs text-subtle">{joinYear}年{joinMonth}月から利用</p>
             </div>
           </div>
+
+          {ownLevel && (
+            <div className="mb-4 rounded-xl bg-neutral-50 px-3 py-2.5 text-xs leading-relaxed text-subtle">
+              匿名配送は、1日{ownLevel.dailyLimit}回まで使えます（今日：{ownLevel.usedToday} / {ownLevel.dailyLimit}回）。
+              <br />
+              {ownLevel.averageTooLow
+                ? `評価の平均が${MIN_AVERAGE_RATING}を下回っているため、レベルが上がりません。`
+                : `評価の平均が${MIN_AVERAGE_RATING}以上のまま、あと${ownLevel.reviewsToNext}件の評価で、Lv.${ownLevel.level + 1}になります。`}
+            </div>
+          )}
 
           {/* 自己紹介 */}
           {profile.bio ? (
