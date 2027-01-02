@@ -31,6 +31,13 @@ export async function POST(req: Request) {
   const session: any = event.data.object;
   if (session.payment_status !== "paid") return NextResponse.json({ received: true });
 
+  // 返品の送料のお支払い
+  if (session.metadata?.kind === "return_fee" && session.metadata?.return_id) {
+    const pi: string | null =
+      typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
+    return await applyReturnFee(createAdminClient(), session.metadata.return_id, pi, session.amount_total ?? 0);
+  }
+
   const shipmentId: string | undefined = session.metadata?.shipment_id;
   if (!shipmentId) return NextResponse.json({ received: true });
 
@@ -204,5 +211,55 @@ async function applySizeChange(
       : "📮 発送サイズが変更されました。",
   });
 
+  return NextResponse.json({ received: true });
+}
+
+
+// 返品の送料が支払われたら、返品用のQRコードを、お互いに出す
+async function applyReturnFee(admin: any, returnId: string, paymentIntentId: string | null, amount: number) {
+  const { data: ret } = await admin.from("trade_returns").select("*").eq("id", returnId).single();
+  if (!ret || ret.status !== "agreed") return NextResponse.json({ received: true }); // 同じ連絡が2回来ても、1回だけ処理する
+
+  const intents: any[] = Array.isArray(ret.payment_intents) ? ret.payment_intents : [];
+  const nextIntents = paymentIntentId ? [...intents, { id: paymentIntentId, amount, refunded: 0 }] : intents;
+  const { data: updated } = await admin
+    .from("trade_returns")
+    .update({ status: "paid", paid_at: new Date().toISOString(), payment_intents: nextIntents })
+    .eq("id", returnId)
+    .eq("status", "agreed")
+    .select("id");
+  if (!updated || updated.length === 0) return NextResponse.json({ received: true });
+
+  const { data: rss } = await admin.from("return_shipments").select("*").eq("return_id", returnId);
+  const ids = [...new Set((rss ?? []).flatMap((s: any) => [s.sender_id, s.recipient_id]))];
+  const { data: addrs } = await admin
+    .from("shipping_addresses")
+    .select("user_id, full_name, postal_code, address, phone")
+    .in("user_id", ids);
+  const addrOf = (id: string) => {
+    const a = addrs?.find((x: any) => x.user_id === id);
+    return a
+      ? { fullName: a.full_name, postalCode: a.postal_code, address: a.address, phone: a.phone }
+      : { fullName: "", postalCode: "", address: "", phone: "" };
+  };
+  for (const rs of rss ?? []) {
+    const result = await issueShipment({
+      shipmentId: rs.id,
+      sizeKey: rs.size,
+      sender: addrOf(rs.sender_id),
+      recipient: addrOf(rs.recipient_id),
+    });
+    await admin
+      .from("return_shipments")
+      .update({ status: "qr_issued", qr_payload: result.qrPayload })
+      .eq("id", rs.id)
+      .eq("status", "awaiting_payment");
+  }
+
+  await admin.from("messages").insert({
+    offer_id: ret.offer_id,
+    sender_id: null,
+    content: "📮 返品の送料のお支払いが終わりました。返品用のQRコードを表示しました。受け取った商品を、QRコードを使って送り返してください。送ったら、「返送しました」ボタンを押してください。",
+  });
   return NextResponse.json({ received: true });
 }

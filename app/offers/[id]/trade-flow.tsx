@@ -15,6 +15,7 @@ type TradeFlowProps = {
   anonymous?: boolean; // 匿名配送のみの取引（追跡番号の入力はいらない）
   completed?: boolean; // 取引完了後（進捗だけを表示する）
   hasReviewed?: boolean; // 自分が相手を評価ずみ
+  returnActive?: boolean; // 商品のトラブルによる返品の手続き中（「受け取りました」を押せない）
 };
 
 const CARRIERS: { name: string; url: (no: string) => string }[] = [
@@ -59,7 +60,7 @@ function StepLine({ done }: { done: boolean }) {
 
 export default function TradeFlow({
   offerId, isOfferer, offererShipped, requesterShipped, offererReceived, requesterReceived, anonymous = false,
-  completed = false, hasReviewed = false,
+  completed = false, hasReviewed = false, returnActive = false,
 }: TradeFlowProps) {
   const supabase = createClient();
   const router = useRouter();
@@ -224,7 +225,13 @@ export default function TradeFlow({
         </div>
       )}
 
-      {!completed && bothShipped && !myReceived && (
+      {!completed && bothShipped && !myReceived && returnActive && (
+        <div className="rounded-xl bg-neutral-50 px-4 py-3 text-center">
+          <p className="text-xs text-subtle">商品のトラブルの手続き中のため、「受け取りました」は押せません。</p>
+        </div>
+      )}
+
+      {!completed && bothShipped && !myReceived && !returnActive && (
         <>
           <button
             onClick={handleReceived}

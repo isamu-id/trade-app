@@ -15,6 +15,7 @@ import { getLevelInfo } from "@/lib/level";
 import CelebrationGate from "@/components/CelebrationGate";
 import OfferStatusWatcher from "./offer-status-watcher";
 import TroubleManager from "./trouble-manager";
+import ReturnCard, { type ReturnData, type ReturnShipment } from "./return-card";
 
 export const dynamic = "force-dynamic";
 
@@ -223,6 +224,33 @@ export default async function OfferDetailPage({
     }
   }
 
+  // 商品のトラブルによる返品の手続き（管理用の権限で読む）
+  let returnData: ReturnData = null;
+  let returnShipments: ReturnShipment[] = [];
+  if (offer.status === "accepted" || offer.status === "cancelled") {
+    try {
+      const admin = createAdminClient();
+      const { data: r } = await admin.from("trade_returns").select("*").eq("offer_id", offer.id).maybeSingle();
+      if (r) {
+        returnData = {
+          id: r.id, status: r.status, reason: r.reason,
+          claimantId: r.claimant_id, defendantId: r.defendant_id, totalFee: r.total_fee ?? null,
+        };
+        const { data: rss } = await admin.from("return_shipments").select("*").eq("return_id", r.id);
+        returnShipments = (rss ?? []).map((x: any) => ({
+          id: x.id, senderId: x.sender_id, recipientId: x.recipient_id, status: x.status,
+          qrPayload: x.qr_payload ?? null, shippingFee: x.shipping_fee,
+        }));
+      }
+    } catch {
+      returnData = null; // 環境変数が未設定のときは、返品のカードを出さない
+    }
+  }
+  const returnActive = !!returnData && ["requested", "disputed", "agreed", "paid"].includes(returnData.status);
+  const myReceivedFlag = isOfferer ? !!offer.offerer_received : !!offer.requester_received;
+  const canClaimReturn =
+    offer.status === "accepted" && !!offer.offerer_shipped && !!offer.requester_shipped && !myReceivedFlag;
+
   const myItem = isOfferer ? offer.offering_item : offer.requesting_item;
   const theirItem = isOfferer ? offer.requesting_item : offer.offering_item;
 
@@ -349,6 +377,18 @@ export default async function OfferDetailPage({
             offererReceived={offer.offerer_received ?? false}
             requesterReceived={offer.requester_received ?? false}
             anonymous={shippingMode === "anonymous"}
+            returnActive={returnActive}
+          />
+        )}
+
+        {/* 商品のトラブル・返品 */}
+        {(offer.status === "accepted" || (offer.status === "cancelled" && returnData?.status === "completed")) && (
+          <ReturnCard
+            offerId={offer.id}
+            myId={auth.user.id}
+            canClaim={canClaimReturn}
+            ret={returnData}
+            shipments={returnShipments}
           />
         )}
 
