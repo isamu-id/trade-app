@@ -8,6 +8,7 @@ import MarkAsRead from "./mark-as-read";
 import TradeFlow from "./trade-flow";
 import { effectiveShippingType } from "@/lib/shipping/type";
 import RefreshButton from "./refresh-button";
+import CancelTradeButton from "./cancel-trade-button";
 import AnonymousShipping from "./anonymous-shipping";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLevelInfo } from "@/lib/level";
@@ -189,6 +190,7 @@ export default async function OfferDetailPage({
     partnerHasAddress: boolean;
     myShipment: any;
     partnerPaid: boolean;
+    anyPaid: boolean;
     level: { level: number; dailyLimit: number; usedToday: number; remainingToday: number };
   } | null = null;
   if (offer.status === "accepted" && partnerId) {
@@ -208,6 +210,7 @@ export default async function OfferDetailPage({
         partnerHasAddress: !!addrs?.some((a) => a.user_id === partnerId),
         myShipment: mine,
         partnerPaid: !!ships?.some((x) => x.sender_id === partnerId && x.payment_status === "paid"),
+        anyPaid: !!ships?.some((x) => x.payment_status === "paid"),
         level: {
           level: lv.level,
           dailyLimit: lv.dailyLimit,
@@ -260,9 +263,14 @@ export default async function OfferDetailPage({
           ) : (
             <div className="flex items-center gap-2">
               <RefreshButton />
-              <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
-                {statusLabel}
-              </span>
+              {offer.status === "accepted" && !anon?.anyPaid ? (
+                // 取引中のあいだは、タグの代わりに「取引をやめる」を出す（お支払いが始まったあとは、今までどおりのタグ）
+                <CancelTradeButton offerId={offer.id} />
+              ) : (
+                <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusStyle}`}>
+                  {statusLabel}
+                </span>
+              )}
             </div>
           )}
         </div>
